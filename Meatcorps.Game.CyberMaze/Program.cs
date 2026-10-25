@@ -75,21 +75,24 @@ GlobalObjectManager.ObjectManager.Register(GameTileRules.Create());
 
 RaylibAssetsModule.Load(new AssetConfig());
 
-GlobalObjectManager.ObjectManager.Register<IGuiSettings>(new DefaultGuiSettings<GameInput, GameSounds>
+if (settings.GetOrDefault("ArcadeGame", "Standalone", true, false))
 {
-    BackPressed = GameInput.Action,
-    DownKey = GameInput.Down,
-    UpKey = GameInput.Up,
-    LeftKey = GameInput.Left,
-    RightKey = GameInput.Right,
-    OnSelectionPressed = GameInput.Start,
-    ErrorSound = GameSounds.Alarm,
-    NavigationSound = GameSounds.Scorechange,
-    SelectionSound = GameSounds.PowerUpScore,
-    NotificationSound = GameSounds.Backgroundplaced,
-    PlayerInputId = 1,
-    FontScaleSize = 1
-});
+    GlobalObjectManager.ObjectManager.Register<IGuiSettings>(new DefaultGuiSettings<GameInput, GameSounds>
+    {
+        BackPressed = GameInput.Action,
+        DownKey = GameInput.Down,
+        UpKey = GameInput.Up,
+        LeftKey = GameInput.Left,
+        RightKey = GameInput.Right,
+        OnSelectionPressed = GameInput.Start,
+        ErrorSound = GameSounds.Alarm,
+        NavigationSound = GameSounds.Scorechange,
+        SelectionSound = GameSounds.PowerUpScore,
+        NotificationSound = GameSounds.Backgroundplaced,
+        PlayerInputId = 1,
+        FontScaleSize = 1
+    });
+}
 
 using var _ = RayLibModule.Setup()
     .SetTitle("Meatcorps " + GlobalObjectManager.ObjectManager.Get<ArcadeGame>()!.Name)
@@ -97,7 +100,7 @@ using var _ = RayLibModule.Setup()
     .AutoSize()
     .StartInFullscreen()
     .SetFixedSizeCamera(640, 360)
-    .SetExitKey()
+    .SetExitKey(settings.GetOrDefault("ArcadeGame", "Standalone", true, false) ? KeyboardKey.Null : KeyboardKey.Escape)
     .SetupProcessingBloom(0.6f, 0.2f, 0.8f, 2f)
     .SetProcessing(new CrtNewPixiePostProcessor())
     .SetResource(new OneTexture("Assets/CRTSidePanels.png", texture2D =>
