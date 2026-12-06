@@ -85,22 +85,11 @@ public class EcsPrefabService : IEcsService, IDisposable
     public EcsEntity Get(string name)
         => _prefabCache.GetValueOrDefault(name);
 
-    public EcsEntity Instantiate(string name, EcsWorld targetWorld, Vector2? position = null)
+    public EcsEntity Instantiate(string name, EcsWorld targetWorld)
     {
         var prefab = Get(name);
         if (!prefab.IsAlive) 
             return default;
-
-        if (position is not null && prefab.Has<EcsTransformComponent>())
-        {
-            ref var transform = ref prefab.GetComponent<EcsTransformComponent>();
-            var oldPosition = transform.Position;
-            transform.Position = position.Value;
-            var result1 = targetWorld.TreeService.CloneRecursive(prefab);
-            transform.Position = oldPosition;
-            OnPrefabSpawned?.Invoke(result1.Id);  
-            return result1;
-        }
         
         var result2 =  targetWorld.TreeService.CloneRecursive(prefab);
         OnPrefabSpawned?.Invoke(result2.Id);
@@ -122,9 +111,9 @@ public static class EcsPrefabServiceExtensions
         return world;
     }
 
-    public static EcsEntity InstantiatePrefab(this EcsWorld world, string name, Vector2? position = null)
+    public static EcsEntity InstantiatePrefab(this EcsWorld world, string name)
     {
-        return EcsPrefabService.Instance?.Instantiate(name, world, position) ?? default;
+        return EcsPrefabService.Instance?.Instantiate(name, world) ?? default;
     }
 
     public static void InstantiatePrefabJob<TSetup>(this EcsWorld world, string name, TSetup? setup = null, Vector2? position = null) where TSetup : struct, IEcsPrefabSetup
@@ -168,7 +157,7 @@ public struct EcsPrefabPack<TSetup> : IComponentPack where TSetup : struct, IEcs
     {
         if (EcsPrefabService.Instance is null)
             return;
-        var entity = EcsPrefabService.Instance.Instantiate(_name, world, _position);
+        var entity = EcsPrefabService.Instance.Instantiate(_name, world);
         _setup?.OnSpawned(entity);
     }
 }
