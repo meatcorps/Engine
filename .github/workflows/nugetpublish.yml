@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write
 
 jobs:
   native:
@@ -182,17 +183,33 @@ jobs:
             unzip -Z1 "$package" | grep -Fx "$path"
           done
 
-      - name: Upload NuGet packages
-        uses: actions/upload-artifact@v4
+      - name: Login to NuGet
+        uses: NuGet/login@v1
+        id: nuget
         with:
-          name: nuget-packages
-          path: ./artifacts/*.nupkg
-          if-no-files-found: error
+          user: Meatcorps
 
-      - name: Push to NuGet
-        if: github.ref == 'refs/heads/main'
+      - name: Publish packages to NuGet
+        shell: pwsh
         run: |
-          dotnet nuget push "./artifacts/*.nupkg" \
-            --api-key "${{ secrets.NUGET_API_KEY }}" \
-            --source "https://api.nuget.org/v3/index.json" \
-            --skip-duplicate
+          $packages = Get-ChildItem artifacts/*.nupkg |
+            Where-Object { $_.Name -notlike "*.symbols.nupkg" }
+
+          if (-not $packages) {
+            throw "No NuGet packages were generated."
+          }
+
+          Write-Host "Publishing $($packages.Count) packages"
+
+          foreach ($package in $packages) {
+            Write-Host "Publishing $($package.Name)"
+
+            dotnet nuget push $package.FullName `
+              --api-key "${{ steps.nuget.outputs.NUGET_API_KEY }}" `
+              --source "https://api.nuget.org/v3/index.json" `
+              --skip-duplicate
+
+            if ($LASTEXITCODE -ne 0) {
+              throw "Failed to publish $($package.Name)"
+            }
+          }
