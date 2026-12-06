@@ -1,0 +1,5 @@
+This is coming from:
+https://github.com/seanofw/HalfMaid.Async/tree/master (MIT license)
+
+I decided to use this library. But because I'm probably going make adjustments and the original is more then 3 years old. I decided to bring it over. So, it's also NET 10 ready.
+

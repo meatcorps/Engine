@@ -1,0 +1,30 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <PackageId>Meatcorps.Engine.Ecs</PackageId>
+        <Authors>Dennis Steffen</Authors>
+        <Company>Meatcorps</Company>
+        <Product>Meatcorps Engine ECS</Product>
+        <Description>
+            Meatcorps.Engine is a lightweight, code-first game framework this is an independed ECS system
+        </Description>
+        <RepositoryUrl>https://github.com/meatcorps/Engine</RepositoryUrl>
+        <PackageProjectUrl>https://www.meatcorps.nl/engine/</PackageProjectUrl>
+        <PackageTags>game-engine;engine-core;gamedev;cross-platform;logging;ecs</PackageTags>
+        <PackageLicenseFile>LICENSE</PackageLicenseFile>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+        <IsPackable>true</IsPackable>
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Meatcorps.Engine.Core\Meatcorps.Engine.Core.csproj" />
+        <PackageReference Include="Meatcorps.Engine.Core" Version="[0.1.0,)" />
+        <ProjectReference Include="..\Meatcorps.Engine.Jobs\Meatcorps.Engine.Jobs.csproj" />
+        <PackageReference Include="Meatcorps.Engine.Jobs" Version="[0.1.0,)" />
+        <PackageReference Include="MessagePack" Version="3.1.12" />
+    </ItemGroup>
+
+</Project>

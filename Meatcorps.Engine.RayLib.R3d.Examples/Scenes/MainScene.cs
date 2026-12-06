@@ -34,13 +34,14 @@ public class MainScene: BaseScene
         
         _camera = (Camera3D)GlobalObjectManager.ObjectManager.Get<IRenderTargetStrategy>()!.Camera!;
         _camera.Position3D = new Vector3(0, 1.5f, 3.0f);
-        _camera.Target3D = new Vector3(0, 0.75f, 0.0f);
+        //_camera.Target3D = new Vector3(0, 0.75f, 0.0f);
         AddGameObject(new MainGameObject());
     }
 
     protected override void OnUpdate(float deltaTime)
     {
-        Raylib.UpdateCamera(ref _nativeCamera, CameraMode.Orbital);
+        _camera.Target3D = null;
+        Raylib.UpdateCamera(ref _nativeCamera, CameraMode.Free);
         _camera.UpdateRaylibCamera(ref _nativeCamera);
     }
 

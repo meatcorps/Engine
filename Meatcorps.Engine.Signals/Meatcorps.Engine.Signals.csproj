@@ -2,7 +2,8 @@
 
     <PropertyGroup>
         <ImplicitUsings>enable</ImplicitUsings>
-        <Nullable>enable</Nullable><PackageId>Meatcorps.Engine.Signals</PackageId>
+        <Nullable>enable</Nullable>
+        <PackageId>Meatcorps.Engine.Signals</PackageId>
         <Authors>Dennis Steffen</Authors>
         <Company>Meatcorps</Company>
         <Product>Meatcorps Engine Signals</Product>

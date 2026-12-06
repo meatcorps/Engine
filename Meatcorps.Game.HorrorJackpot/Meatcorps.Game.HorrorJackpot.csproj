@@ -13,6 +13,7 @@
         <ProjectReference Include="..\Meatcorps.Engine.Arcade\Meatcorps.Engine.Arcade.csproj"/>
         <ProjectReference Include="..\Meatcorps.Engine.Hardware.ArduinoController\Meatcorps.Engine.Hardware.ArduinoController.csproj"/>
         <ProjectReference Include="..\Meatcorps.Engine.RayLib\Meatcorps.Engine.RayLib.csproj"/>
+        <ProjectReference Include="..\Meatcorps.Engine.Assets.Packager\Meatcorps.Engine.Assets.Packager.csproj" />
         <ProjectReference Include="..\Meatcorps.Engine.Session\Meatcorps.Engine.Session.csproj"/>
         <ProjectReference Include="..\Meatcorps.Engine.RayLib.Assets\Meatcorps.Engine.RayLib.Assets.csproj" />
     </ItemGroup>
@@ -33,14 +34,14 @@
     </PropertyGroup>
 
     <UsingTask TaskName="AssetPackageTask"
-               AssemblyFile="$(ProjectDir)\bin\$(Configuration)\net8.0\Meatcorps.Engine.Assets.Packager.dll" />
+               AssemblyFile="$(ProjectDir)\bin\$(Configuration)\net10.0\Meatcorps.Engine.Assets.Packager.dll" />
 
     <Target Name="AssetPackageTask"
             AfterTargets="Build"
             Condition="'$(Configuration)' == 'Release'">
 
         <AssetPackageTask
-                GameAssemblyPath="$(TargetPath)"
+                GameAssemblyPath="$(ProjectDir)\bin\$(Configuration)\net10.0\Meatcorps.Game.HorrorJackpot.dll"
                 ProjectDirectory="$(ProjectDir)"
                 OutputPath="$(OutputPath)" />
     </Target>

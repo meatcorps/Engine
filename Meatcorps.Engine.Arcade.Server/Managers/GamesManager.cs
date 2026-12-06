@@ -24,7 +24,7 @@ public class GamesManager : BaseManager
         _gameCheckTimer = Observable.Interval(TimeSpan.FromSeconds(2)).Subscribe(_ =>
         {
             var offlineGames = false;
-            foreach (var gamesOffline in Data.Games.Where(x => x.State != GameState.Offline && (DateTime.Now - x.LastReported) > TimeSpan.FromSeconds(3)))
+            foreach (var gamesOffline in Data.Games.Where(x => x.State != GameState.Offline && (DateTime.Now - x.LastReported) > TimeSpan.FromSeconds(10)))
             {
                 gamesOffline.State = GameState.Offline;
                 foreach (var player in Data.Players.Where(x => x.CurrentGame == gamesOffline.Code))
