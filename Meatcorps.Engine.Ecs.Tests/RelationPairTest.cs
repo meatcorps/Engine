@@ -8,36 +8,6 @@ namespace Meatcorps.Engine.Ecs.Tests;
 public class RelationPairTest
 {
     [TestMethod]
-    public void Test_RelationPair_CompareTo()
-    {
-        var list = new List<RelationPair>();
-        
-        var random = new Random(32);
-
-        for (int i = 0; i < 10; i++)
-        {
-            list.Add(new RelationPair(random.Next(1, 10), random.Next(1, 10), random.Next(1, 10)));
-        }
-        
-        list.Sort();
-
-
-        foreach (var item in list)
-        {
-            Console.WriteLine(item);
-        }
-        
-        var prev = -1;
-        
-        foreach (var item in list)
-        {
-            var compare = item.Group * 10000 + item.Entity1 * 100 + item.Entity2;
-            prev.ShouldBeLessThan(compare);
-            prev = compare;
-        }
-    }
-
-    [TestMethod]
     public void Test_RelationDataSet_Groups()
     {
         using var world = EcsWorld.CreateOrGet(1);

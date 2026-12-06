@@ -14,7 +14,9 @@ public class EcsPrefabService : IEcsService, IDisposable
     public static EcsPrefabService? Instance { get; private set; }
 
     public event Action<int>? OnPrefabSpawned;
-    
+
+    public bool Revalidate { get; set; }
+
     public EcsPrefabService(EcsWorld world)
     {
         World = world;
@@ -29,16 +31,48 @@ public class EcsPrefabService : IEcsService, IDisposable
         _prefabSparseSet.OnComponentRemoved += OnPrefabRemoved;
     }
 
+    public void Rename(string oldName, ref string newName)
+    {
+        if (!_prefabCache.TryGetValue(oldName, out var entity))
+            return;
+
+        if (_prefabCache.ContainsKey(newName))
+            newName += "_";
+        
+        entity.GetComponent<EcsPrefabComponent>().Name = newName;
+        _prefabCache[newName] = entity;
+        _prefabCache.Remove(oldName);
+    }
+
     public void Update()
     {
         World.CycleService.PreUpdate(0);
         World.CycleService.Update(0);
         World.CycleService.LateUpdate(0);
+
+        if (Revalidate)
+        {
+            Revalidate = false;
+            
+            _prefabCache.Clear();
+
+            foreach (var entity in _prefabSparseSet.EntitySet)
+            {
+                ref var prefab = ref _prefabSparseSet[entity];
+                _prefabCache[prefab.Name] = new EcsEntity(World.Id, entity);
+            }
+        }
     }
 
     private void OnPrefabAdded(int entityId, EcsComponentType type)
     {
         ref var prefab = ref _prefabSparseSet[entityId];
+
+        var count = 0;
+        var originalName = prefab.Name;
+        while (_prefabCache.ContainsKey(prefab.Name))
+            prefab.Name = $"{originalName} ({count++})";
+        
         _prefabCache[prefab.Name] = World.Registry.Entities[entityId];
     }
 

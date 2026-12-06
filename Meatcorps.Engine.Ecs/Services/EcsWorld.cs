@@ -24,6 +24,8 @@ public class EcsWorld: IDisposable
     public event Action? OnClear;
     
     private int _initialSize;
+    
+    private bool _disposed = false;
 
     public static EcsWorld CreateOrGet(byte id, int initialSize = 100000)
     {
@@ -114,7 +116,11 @@ public class EcsWorld: IDisposable
     
     public void Dispose()
     {
+        if (_disposed)
+            return;
+        
         Clear();
+        
         EcsWorldRegistry.Unregister((byte) Id);
         Registry.Dispose();
         CommandBuffer.Dispose();
@@ -125,6 +131,8 @@ public class EcsWorld: IDisposable
         foreach (var disposable in _disposables)
             disposable.Dispose();
         _disposables.Clear();
+        
+        _disposed = true;
     }
 }
 

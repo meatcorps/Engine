@@ -81,7 +81,7 @@ public class ComponentCollectionProvider: IEntityProvider, IDisposable
 
     private void SparseSetOnOnComponentAdded(int entity, EcsComponentType _)
     {
-        if (_entities.Contains(entity))
+        if (_entities.Contains(entity) || !_largeBitsSet.ContainsUnsafe(entity))
             return;
         
         ref var bitSet = ref _largeBitsSet[entity];

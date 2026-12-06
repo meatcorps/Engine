@@ -228,15 +228,16 @@ public struct AllRelationIterator
         _currentId = 0;
     }
 
-    public int Current => _currentId;
+    public int Current => _currentId - 1;
 
     public bool MoveNext()
     {
+        if (_currentId == 512)
+            return false;
+        
         while (_groups[_currentId] == null)
         {
             _currentId++;
-            if (_currentId == 512)
-                return false;
         }
 
         _currentId++;
