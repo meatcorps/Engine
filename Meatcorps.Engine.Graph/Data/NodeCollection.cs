@@ -14,11 +14,42 @@ public class NodeCollection
     public Node MainInputNode => MainInputNodeIndex == -1 ? DisabledNode : _nodes[MainInputNodeIndex];
     public Node MainOutputNode => MainOutputNodeIndex == -1 ? DisabledNode : _nodes[MainOutputNodeIndex];  
     
-    public NodeCollection AddNode(Node node, PointInt position = default)
+    public NodeSetCollection NodeSet { get; }
+    
+    public string Name { get; init; }
+    public string Description { get; init; }
+    
+    public NodeCollection(NodeSetCollection nodeSet, string name = "", string description = "")
     {
-        _nodes.Add(node.Duplicate().SetPosition(position));
+        NodeSet = nodeSet;
+        Name = name;
+        Description = description;
+        nodeSet.CollectionManager.Register(this);
+    }
+    
+    public int AddNode(string name, PointInt position = default)
+    {
+        if (!NodeSet.TryGetNode(name, out var node))
+            return -1;
+
+        var newNode = node!.Duplicate().SetPosition(position);
         
-        return this;
+        return _nodes.Add(newNode);
+    }
+    
+    internal void Clear()
+    {
+        _nodes.Clear();
+        _connections.Clear();
+    }
+    
+    internal void ImportNode(int id, Node node)
+    {
+        _nodes.Add(id, node);
+    }
+    internal void ImportConnection(int id, NodeConnection connection)
+    {
+        _connections.Add(id, connection);
     }
     
     public NodeCollection RemoveNode(int node)
@@ -142,4 +173,124 @@ public class NodeCollection
 
         return false;
     }
+    
+    public void PackCollectionToNode()
+    {
+        var node = new Node(Name, Description)
+        {
+            Notes = $"Packed collection from {NodeSet.Name} > {Name}",
+        };
+        node.IsNodeCollection = true;
+        
+        foreach (var nodeValue in MainInputNode.Inputs)
+            node.RegisterInputs((nodeValue.Key, nodeValue.Value));
+        foreach (var nodeValue in MainInputNode.Outputs)
+            node.RegisterOutputs((nodeValue.Key, nodeValue.Value));
+        
+        NodeSet.Register(node);
+    }
+
+    public void PackSelectionToNode(string collectionName, string description, IEnumerable<int> selectedNodes)
+    {
+        var collection = new NodeCollection(NodeSet, collectionName, description);
+        var inputNode = new Node("Input", "Input node for packed collection");
+        var outputNode = new Node("Output", "Output node for packed collection");
+        collection.CreateMainInput(inputNode);
+        collection.CreateMainOutput(outputNode);
+        var nodeIdMapping = new Dictionary<int, int>();
+        var position = PointInt.Zero;
+        var totalNodes = 0;
+
+        var newConnections = new List<NodeConnection>();
+        
+        foreach (var oldId in selectedNodes)
+        {
+            var targetNode = _nodes[oldId];
+            var newId = collection._nodes.Add(targetNode.Duplicate());
+            nodeIdMapping.Add(oldId, newId);
+            position += targetNode.Position;
+            totalNodes++;
+        }
+        position /= totalNodes;
+
+        foreach (var connection in _connections.Values)
+        {
+            if (nodeIdMapping.TryGetValue(connection.SourceNodeId, out var sourceId1) && nodeIdMapping.TryGetValue(connection.TargetNodeId, out var targetId1))
+                collection._connections.Add(connection with { SourceNodeId = sourceId1, TargetNodeId = targetId1 });
+
+            if (nodeIdMapping.TryGetValue(connection.SourceNodeId, out var sourceId2) && !nodeIdMapping.TryGetValue(connection.TargetNodeId, out var _))
+            {
+                var node = collection._nodes[sourceId2];
+                var newInputPort = inputNode.Inputs.Count;
+                inputNode.RegisterInputs((newInputPort, node.Inputs[connection.SourceOutputId].Duplicate()));
+                collection._connections.Add(new NodeConnection(collection.MainInputNodeIndex, newInputPort, sourceId2, connection.SourceOutputId));
+                newConnections.Add(connection with { TargetNodeId = -1,  TargetInputId = newInputPort });
+            }
+            
+            if (!nodeIdMapping.TryGetValue(connection.SourceNodeId, out var _) && nodeIdMapping.TryGetValue(connection.TargetNodeId, out var targetId2))
+            {
+                var node = collection._nodes[targetId2];
+                var newOutputPort = outputNode.Inputs.Count;
+                outputNode.RegisterOutputs((newOutputPort, node.Inputs[connection.SourceOutputId].Duplicate()));
+                collection._connections.Add(new NodeConnection(targetId2, connection.SourceOutputId, collection.MainOutputNodeIndex, newOutputPort));
+                newConnections.Add(connection with { SourceNodeId = -1,  SourceOutputId = newOutputPort });
+            }
+        }
+        
+        collection.PackCollectionToNode();
+
+        foreach (var selectedNode in selectedNodes)
+            RemoveNode(selectedNode);
+        
+        var id = AddNode(collection.Name, position);
+
+        foreach (var nodeConnection in newConnections)
+        {
+            if (nodeConnection.SourceNodeId == -1)
+                TryAddConnection(nodeConnection with { SourceNodeId = id });
+            else if (nodeConnection.TargetNodeId == -1)
+                TryAddConnection(nodeConnection with { TargetNodeId = id });
+        }
+    }
+
+    public UnpackedNodeCollection Unpack()
+    {
+        var unpacked = new UnpackedNodeCollection();
+
+        var queue = new Queue<(HashSet<string>, NodeCollection, int)>();
+        
+        queue.Enqueue((new HashSet<string>(), this, -1));
+        
+        while (queue.TryDequeue(out var todo))
+        {
+            if (todo.Item1.Contains(todo.Item2.Name))
+                throw new ArithmeticException("Circular reference detected. Cannot continue");
+
+            //var
+            
+            foreach (var node in todo.Item2._nodes)
+            {
+                if (!node.Value.IsNodeCollection)
+                unpacked.Nodes.Add(node.Value);
+                
+            }
+
+            foreach (var connection in todo.Item2._connections)
+                unpacked.Connections.Add(connection.Key, connection.Value);
+        }
+        
+        
+        return unpacked;
+    }
+
+    public INodeRunSession Build()
+    {
+        return NodeSet.Builder.Build(this);
+    }
+}
+
+public record UnpackedNodeCollection
+{
+    public AutoIndexedDictionary<Node> Nodes = new ();
+    public AutoIndexedDictionary<NodeConnection> Connections = new ();
 }

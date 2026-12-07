@@ -6,6 +6,9 @@ public class Node
 {
     public string Name { get; init; }
     public string Description { get; init; }
+    public string Notes { get; set; } = "";
+
+    public bool IsNodeCollection { get; set; }
     
     public PointInt Position { get; set; }
     
@@ -50,7 +53,7 @@ public class Node
     
     public T GetValue<T>(int key) where T : notnull
     {
-        if (_inputs.TryGetValue(key, out var value))
+        if (_outputs.TryGetValue(key, out var value))
         {
             return ((NodeValue<T>)value).Value;
         }
@@ -60,7 +63,7 @@ public class Node
     
     public void SetValue<T>(int key, T to) where T : notnull
     {
-        if (_outputs.TryGetValue(key, out var value))
+        if (_inputs.TryGetValue(key, out var value))
         {
             ((NodeValue<T>)value).Value = to;
             return;

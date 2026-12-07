@@ -11,6 +11,7 @@ public interface INodeValue
     void Reset();
     INodeValue Duplicate();
     bool IsCompatibleWith(INodeValue other);
+    AutoSyncHandle AutoSyncWith(INodeValue other);
 }
 
 public class NodeValue<T> : INodeValue where T : notnull
@@ -77,8 +78,37 @@ public class NodeValue<T> : INodeValue where T : notnull
     
     public bool IsCompatibleWith(INodeValue other) => other.GetValueType() == GetValueType();
     
+    public AutoSyncHandle AutoSyncWith(INodeValue other)
+    {
+        var subscribedAction = (T newValue) =>
+        {
+            Value = newValue;
+        };
+        if (other is NodeValue<T> typedOther)
+        {
+            typedOther.ValueChangedWithValue += subscribedAction;
+            return new AutoSyncHandle(() => typedOther.ValueChangedWithValue -= subscribedAction);
+        }
+        return default;
+    }
+    
     public override string ToString()
     {
         return _value.ToString();
+    }
+}
+
+public struct AutoSyncHandle : IDisposable
+{
+    public AutoSyncHandle(Action action)
+    {
+        Action = action;
+    }
+
+    public Action Action { get; }
+
+    public void Dispose()
+    {
+        Action?.Invoke();
     }
 }
