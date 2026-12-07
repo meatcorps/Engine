@@ -87,6 +87,8 @@ public class Node
     public Node Duplicate()
     {
         var newNode = new Node(Name, Description);
+        newNode.IsNodeCollection = IsNodeCollection;
+        newNode.Notes = Notes;
         foreach (var (key, value) in _inputs)
         {
             newNode._inputs.Add(key, value.Duplicate());
