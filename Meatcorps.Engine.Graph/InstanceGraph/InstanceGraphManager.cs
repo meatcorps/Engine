@@ -131,7 +131,7 @@ public class InstanceGraphManager: INodeBuilder
         }
         
         
-        foreach (var input in session.InputNode!.Outputs.Values)
+        foreach (var input in session.OutputNode!.Inputs.Values)
         {
             if (input.Name.StartsWith("G_"))
             {
