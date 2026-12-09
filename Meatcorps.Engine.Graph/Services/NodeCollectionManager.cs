@@ -11,6 +11,16 @@ public class NodeCollectionManager
         _nodeCollections.TryAdd(nodeCollection.Name, nodeCollection);
     }
     
+    public IEnumerable<NodeCollection> GetAll()
+    {
+        return _nodeCollections.Values;
+    }
+    
+    public void Reset()
+    {
+        _nodeCollections.Clear();
+    }
+    
     public NodeCollection? GetNodeCollection(string name)
     {
         _nodeCollections.TryGetValue(name, out var nodeCollection);

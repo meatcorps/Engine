@@ -19,6 +19,8 @@ public class NodeSetCollection
         Description = description;
         
         GlobalObjectManager.ObjectManager.RegisterOnce(this, name);
+        GlobalObjectManager.ObjectManager.RegisterList<NodeSetCollection>();
+        GlobalObjectManager.ObjectManager.Add(this);
     }
 
     public NodeSetCollection Register(Node node)
@@ -40,10 +42,17 @@ public class NodeSetCollection
 
 public interface INodeBuilder
 {
-    public INodeRunSession Build(NodeCollection nodes);
+    public INodeRunSession Build(UnpackedNodeCollection nodes);
 }
 
 public interface INodeRunSession
 {
+    public NodeValue<T> GetInput<T>(int index) where T : notnull;
+    public NodeValue<T> GetInput<T>(string name) where T : notnull;
+    public bool TryGetInput<T>(string name, out NodeValue<T>? value) where T : notnull;
+    public NodeValue<T> GetOutput<T>(int index) where T : notnull;
+    public NodeValue<T> GetOutput<T>(string name) where T : notnull;
+    public bool TryGetOutput<T>(string name, out NodeValue<T>? value) where T : notnull;
+    
     
 }

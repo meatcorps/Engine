@@ -10,6 +10,8 @@ public interface INodeValue
     object GetValue();
     void Reset();
     INodeValue Duplicate();
+    INodeValue Duplicate(string name, bool many, object value);
+    
     bool IsCompatibleWith(INodeValue other);
     AutoSyncHandle AutoSyncWith(INodeValue other);
 }
@@ -35,10 +37,15 @@ public class NodeValue<T> : INodeValue where T : notnull
 
     public event Action<T> ValueChangedWithValue;
     public event Action ValueChanged;
-    public string Name { get; init; }
+    public string Name { get; private set; }
     
-    public bool Many { get; init; }
+    public bool Many { get;  private set; }
 
+    public NodeValue()
+    {
+        
+    }
+    
     public NodeValue(string name, bool many, T value)
     {   
         Name = name;
@@ -63,7 +70,10 @@ public class NodeValue<T> : INodeValue where T : notnull
             if (!import)
                 Value = typedValue;
             else
+            {
                 _value = typedValue;
+                _default = typedValue;
+            }
         }
     }
 
@@ -95,6 +105,15 @@ public class NodeValue<T> : INodeValue where T : notnull
     public override string ToString()
     {
         return _value.ToString();
+    }
+
+    public INodeValue Duplicate(string name, bool many, object value)
+    {
+        var newNode = (NodeValue<T>)Duplicate();
+        newNode.Name = name;
+        newNode.Many = many;
+        newNode.SetValue(value, true);
+        return newNode;
     }
 }
 
