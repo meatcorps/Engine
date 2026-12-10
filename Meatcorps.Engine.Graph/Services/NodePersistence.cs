@@ -151,12 +151,13 @@ public class NodePersistence
 
                 node = node!.Duplicate();
                 node.Notes = nodeRaw.Value.Notes;
+                node.Position = new PointInt(nodeRaw.Value.PositionX, nodeRaw.Value.PositionY);
             
                 foreach (var input in nodeRaw.Value.Inputs)
-                    node.Inputs[input.Key].SetValue(input.Value);
+                    node.Inputs[input.Key].SetValue(input.Value, true);
             
-                foreach (var output in nodeRaw.Value.Inputs)
-                    node.Inputs[output.Key].SetValue(output.Value);
+                foreach (var output in nodeRaw.Value.Outputs)
+                    node.Outputs[output.Key].SetValue(output.Value, true);
             
                 collection.ImportNode(nodeRaw.Key, node);
             }

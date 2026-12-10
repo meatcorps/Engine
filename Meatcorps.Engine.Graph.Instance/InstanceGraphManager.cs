@@ -99,10 +99,11 @@ public class InstanceGraphManager: INodeBuilder
 
     public INodeRunSession Build(UnpackedNodeCollection collection)
     {
+        collection = collection.Duplicate();
         var session = new InstanceGraphSession
         {
-            InputNode = collection.MainInputNodeIndex == -1 ? null : collection.Nodes[collection.MainInputNodeIndex],
-            OutputNode = collection.MainOutputNodeIndex == -1 ? null : collection.Nodes[collection.MainOutputNodeIndex]
+            InputNode = collection.Nodes[collection.MainInputNodeIndex],
+            OutputNode = collection.Nodes[collection.MainOutputNodeIndex]
         };
 
         foreach (var node in collection.Nodes)

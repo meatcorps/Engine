@@ -512,4 +512,21 @@ public record UnpackedNodeCollection
     public int MainInputNodeIndex { get; set; } = -1;
 
     public int MainOutputNodeIndex { get; set; } = -1;
+    
+    public UnpackedNodeCollection Duplicate()
+    {
+        var collection =  new UnpackedNodeCollection
+        {
+            Nodes = new AutoIndexedDictionary<Node>(),
+            Connections = Connections,
+            MainInputNodeIndex = MainInputNodeIndex,
+            MainOutputNodeIndex = MainOutputNodeIndex
+        };
+
+        foreach (var item in collection.Nodes)
+        {
+            collection.Nodes[item.Key] = item.Value.Duplicate();
+        }
+        return collection;
+    }
 }
