@@ -1,0 +1,14 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\Meatcorps.Engine.Graph\Meatcorps.Engine.Graph.csproj" />
+      <ProjectReference Include="..\Meatcorps.Engine.Jobs\Meatcorps.Engine.Jobs.csproj" />
+    </ItemGroup>
+
+</Project>

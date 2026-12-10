@@ -13,7 +13,6 @@
     <ItemGroup>
       <PackageReference Include="MessagePack" Version="3.1.12" />
       <PackageReference Include="Newtonsoft.Json" Version="14.0.1-beta2" />
-      <PackageReference Include="Prowl.Echo" Version="4.0.0" />
     </ItemGroup>
 
 </Project>

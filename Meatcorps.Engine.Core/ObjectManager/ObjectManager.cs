@@ -23,6 +23,9 @@ public class ObjectManager : IDisposable
     /// <returns>The registered instance.</returns>
     public T Register<T>(T instance, string tag = "default") where T : class
     {
+        if (_registry.TryGetValue((typeof(T), tag), out var oldInstance) && oldInstance is IDisposable disposable)
+            disposable.Dispose();
+        
         var key = (typeof(T), tag);
         _registry[key] = instance;
         
@@ -42,6 +45,21 @@ public class ObjectManager : IDisposable
             return Get<T>(tag)!;
         Register(instance, tag);
         return instance;
+    }
+
+    /// <summary>
+    /// Unregisters the entry stored under type <typeparamref name="T"/> and the given tag.
+    /// Disposes the registered instance before removal when it implements <see cref="IDisposable"/>.
+    /// </summary>
+    /// <typeparam name="T">The type of the registration to remove.</typeparam>
+    /// <param name="instance">An instance used to identify the registration type.</param>
+    /// <param name="tag">Optional tag identifying the registration to remove.</param>
+    public void Unregister<T>(string tag = "default") where T : class
+    {
+        if (_registry.TryGetValue((typeof(T), tag), out var oldInstance) && oldInstance is IDisposable disposable)
+            disposable.Dispose();
+
+        _registry.Remove((typeof(T), tag));
     }
 
     /// <summary>
