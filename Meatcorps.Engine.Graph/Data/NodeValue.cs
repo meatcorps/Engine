@@ -96,7 +96,7 @@ public class NodeValue<T> : INodeValue where T : notnull
         };
         if (other is NodeValue<T> typedOther)
         {
-            typedOther._value = _value;
+            _value = typedOther._value;
             typedOther.ValueChangedWithValue += subscribedAction;
             return new AutoSyncHandle(() => typedOther.ValueChangedWithValue -= subscribedAction);
         }

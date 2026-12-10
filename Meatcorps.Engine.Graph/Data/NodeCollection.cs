@@ -523,7 +523,7 @@ public record UnpackedNodeCollection
             MainOutputNodeIndex = MainOutputNodeIndex
         };
 
-        foreach (var item in collection.Nodes)
+        foreach (var item in Nodes)
         {
             collection.Nodes[item.Key] = item.Value.Duplicate();
         }

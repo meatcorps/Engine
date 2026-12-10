@@ -146,7 +146,7 @@ public class LoadGraphList : StartDoneNode
 public class UnloadGraph : StartDoneNode
 {
     [GraphInput<string>(1, "ReferenceName", false)]
-    public NodeValue<string> Name = new NodeValue<string>();
+    public NodeValue<string> Name { get; set; }
 
     protected override void DoStart()
     {
