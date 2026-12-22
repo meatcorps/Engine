@@ -29,7 +29,12 @@ public abstract class BaseSignalValueEvent<TGroup>: IBackgroundService, ISignalV
     protected CancellationToken AliveToken => _cancellationDisposable.Token;
     private bool _disposed;
     private readonly object _gate = new();
-    
+
+    public void Initialize()
+    {
+        
+    }
+
     public void PreUpdate(float deltaTime)
     {
     }

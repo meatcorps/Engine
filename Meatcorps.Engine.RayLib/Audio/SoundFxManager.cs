@@ -26,6 +26,11 @@ public sealed class SoundFxManager<TSfx> : IBackgroundService, IMasterVolume, IC
         GlobalObjectManager.ObjectManager.Add<IConfigChangeTracker>(this);
     }
 
+    public void Initialize()
+    {
+        
+    }
+
     public void PreUpdate(float deltaTime)
     {
     }

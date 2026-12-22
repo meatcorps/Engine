@@ -10,15 +10,15 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Meatcorps.Engine.Assets.Packager" Version="0.1.*" />
-    <PackageReference Include="Meatcorps.Engine.RayLib" Version="0.1.*" />
-    <PackageReference Include="Meatcorps.Engine.RayLib.Assets" Version="0.1.*" />
-    <PackageReference Include="Meatcorps.Engine.SDL" Version="0.1.*" />
-    <PackageReference Include="Meatcorps.Engine.Session" Version="0.1.*" />
-    <PackageReference Include="Meatcorps.Engine.Hardware.ArduinoController" Version="0.1.*" />
-    <PackageReference Include="Meatcorps.Engine.AsciiScript" Version="0.1.*" />
-    <PackageReference Include="Meatcorps.Engine.Arcade" Version="0.1.*" />
-    <PackageReference Include="Meatcorps.Engine.Arcade.RayLib" Version="0.1.*" />
+    <PackageReference Include="Meatcorps.Engine.Assets.Packager" Version="0.1.*-*" />
+    <PackageReference Include="Meatcorps.Engine.RayLib" Version="0.1.*-*" />
+    <PackageReference Include="Meatcorps.Engine.RayLib.Assets" Version="0.1.*-*" />
+    <PackageReference Include="Meatcorps.Engine.SDL" Version="0.1.*-*" />
+    <PackageReference Include="Meatcorps.Engine.Session" Version="0.1.*-*" />
+    <PackageReference Include="Meatcorps.Engine.Hardware.ArduinoController" Version="0.1.*-*" />
+    <PackageReference Include="Meatcorps.Engine.AsciiScript" Version="0.1.*-*" />
+    <PackageReference Include="Meatcorps.Engine.Arcade" Version="0.1.*-*" />
+    <PackageReference Include="Meatcorps.Engine.Arcade.RayLib" Version="0.1.*-*" />
   </ItemGroup>
 
   <ItemGroup>

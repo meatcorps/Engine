@@ -168,6 +168,11 @@ public class ControllerInputMapper<T> : IBackgroundService, IConfigChangeTracker
         return _profiles;
     }
 
+    public void Initialize()
+    {
+        
+    }
+
     public void PreUpdate(float deltaTime)
     {
         if (!_initialized)

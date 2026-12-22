@@ -17,7 +17,8 @@ public sealed class GraphTests
             new Node("TestNodeA", "")
                 .RegisterInputs(
                     (0, new NodeValue<int>("InputA", true, 5)),
-                    (1, new NodeValue<int>("InputB", true, 6))
+                    (1, new NodeValue<int>("InputB", true, 6)),
+                    (2, new NodeValue<InputEvent>("InputEvent", true))
                     )
                 .RegisterOutputs(
                     (0, new NodeValue<int>("OutputA", true, 0)))

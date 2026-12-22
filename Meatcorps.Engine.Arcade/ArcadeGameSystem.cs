@@ -102,7 +102,12 @@ public sealed class ArcadeGameSystem: IPlayerCheckin, IArcadePointsMutator, IBac
             CurrentGame = 0,
         };
     }
-    
+
+    public void Initialize()
+    {
+        
+    }
+
     public void PreUpdate(float deltaTime)
     {
         

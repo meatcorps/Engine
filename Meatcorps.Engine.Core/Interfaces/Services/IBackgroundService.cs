@@ -7,6 +7,9 @@ namespace Meatcorps.Engine.Core.Interfaces.Services;
 /// </summary>
 public interface IBackgroundService
 {
+    /// <summary>Initializes the background service before it begins participating in the engine update loop.</summary>
+    void Initialize();
+
     /// <summary>Called before <see cref="Update"/> each tick. Use for input polling or pre-frame state preparation.</summary>
     void PreUpdate(float deltaTime);
 

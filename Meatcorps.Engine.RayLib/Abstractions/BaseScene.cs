@@ -1,7 +1,11 @@
 using Meatcorps.Engine.Core.Interfaces.Services;
+using Meatcorps.Engine.Core.Interfaces.Time;
 using Meatcorps.Engine.Core.ObjectManager;
 using Meatcorps.Engine.Core.Profiler;
 using Meatcorps.Engine.RayLib.Game;
+using Meatcorps.Engine.RayLib.Renderer;
+using Meatcorps.Engine.RayLib.Scenes;
+
 // ReSharper disable UnusedAutoPropertyAccessor.Global
 
 namespace Meatcorps.Engine.RayLib.Abstractions;
@@ -22,6 +26,10 @@ public abstract class BaseScene : IDisposable
     private bool _enabled = true;
     private Type _type;
     
+    public ITimeService TimeService { get; private set; } = null!;
+    public RaylibSceneManager SceneManager { get; private set; } = null!;
+    public RenderService RenderService { get; private set; } = null!;
+    
     public BaseScene()
     {
         SceneObjectManager.Register(this);
@@ -29,11 +37,12 @@ public abstract class BaseScene : IDisposable
         SceneObjectManager.RegisterList<BaseGameObject>();
         SceneObjectManager.RegisterList<IBackgroundService>();
         SceneObjectManager.RegisterList<IDisposable>();
+        TimeService = GlobalObjectManager.ObjectManager.Get<ITimeService>()!;
+        SceneManager = GlobalObjectManager.ObjectManager.Get<RaylibSceneManager>()!;
+        RenderService = GlobalObjectManager.ObjectManager.Get<RenderService>()!;
+        
         _type = GetType();
     }
-
-    /// <summary>The <see cref="GameHost"/> that owns this scene. Assigned before <see cref="Initialize"/> is called.</summary>
-    public GameHost GameHost { get; private set; } = null!;
 
     /// <summary>Draw and update ordering layer. Scenes with lower values are processed first.</summary>
     public int Layer { get; set; } = 0;
@@ -79,11 +88,6 @@ public abstract class BaseScene : IDisposable
         OnDispose();
         SceneObjectManager.Dispose();
         IsDisposed = true;
-    }
-
-    public void SetGameHost(GameHost gameHost)
-    {
-        GameHost = gameHost;
     }
 
     /// <summary>
@@ -175,7 +179,7 @@ public abstract class BaseScene : IDisposable
         if (Paused || !Enabled || IsDisposed)
             return;
 
-        GameHost.SetMultiplier(UpdateTimeMultiplier);
+        TimeService.DeltaMultiplier = UpdateTimeMultiplier;
 
         foreach (var backgroundService in SceneObjectManager.GetList<IBackgroundService>()!)
         {
@@ -187,7 +191,6 @@ public abstract class BaseScene : IDisposable
 
         while (_subScenesToAdd.TryDequeue(out var scene))
         {
-            scene.SetGameHost(GameHost);
             scene.Initialize();
             SceneObjectManager.GetSet<BaseScene>()!.Add(scene);
         }
@@ -307,13 +310,13 @@ public abstract class BaseScene : IDisposable
         }
     }
 
-    public void Draw()
+    public void Draw(float deltaTime)
     {
         if (!Visible || !Enabled || IsDisposed)
             return;
 
         foreach (var subScene in SceneObjectManager.GetSet<BaseScene>()!)
-            subScene.Draw();
+            subScene.Draw(deltaTime);
 
         OnDraw();
     }

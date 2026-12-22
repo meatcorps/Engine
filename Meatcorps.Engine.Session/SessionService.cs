@@ -132,7 +132,12 @@ public sealed class SessionService<TEnumSession, TEnumPlayer>: IBackgroundServic
     {
         return GlobalObjectManager.ObjectManager.GetList<ISessionTracker<TEnumSession, TEnumPlayer>>()!;
     }
-    
+
+    public void Initialize()
+    {
+        
+    }
+
     public void PreUpdate(float deltaTime)
     {
     }

@@ -341,7 +341,7 @@ public abstract class BaseGameObject : IRenderer, IDisposable
     public void RegisterForRender()
     {
         if (Visible && Enabled)
-            Scene.GameHost.RenderService.RegisterRender(this);
+            Scene.RenderService.RegisterRender(this);
     }
 
     /// <summary>Called when <see cref="Enabled"/> transitions from <c>false</c> to <c>true</c>.</summary>

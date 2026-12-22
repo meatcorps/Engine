@@ -76,7 +76,12 @@ public class ArcadeQuestionService: IBackgroundService, IDisposable
         _isQuestioning = true;
         _timer = new TimerOn(timeout);
     }
-    
+
+    public void Initialize()
+    {
+        
+    }
+
     public void PreUpdate(float deltaTime)
     {
     }

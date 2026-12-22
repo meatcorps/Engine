@@ -56,6 +56,11 @@ public class InputManager<T> : IBackgroundService where T : Enum
         }
     }
 
+    public void Initialize()
+    {
+        
+    }
+
     public void PreUpdate(float deltaTime)
     {
         AssignUpdateLogic();

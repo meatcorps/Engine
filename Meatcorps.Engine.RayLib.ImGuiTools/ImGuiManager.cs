@@ -57,37 +57,38 @@ public class ImGuiManager: IBackgroundService, IRenderer, IDisposable
     {
         return new Vector2(RenderTarget!.RenderWidth, RenderTarget!.RenderHeight);
     }
-    
+
+    public void Initialize()
+    {
+        RenderTarget = GlobalObjectManager.ObjectManager.Get<IRenderTargetStrategy>(_targetRenderTarget);
+        _renderService = GlobalObjectManager.ObjectManager.Get<RenderService>()!;
+        _gameHost = GlobalObjectManager.ObjectManager.Get<GameHost>()!;
+            
+        if (RenderTarget is BasicScreenRenderTarget)
+            UseHighDpi = true;
+            
+        rlImGui.BeginInitImGui();
+        var io = ImGui.GetIO();
+            
+        if (_darkMode)
+            ImGui.StyleColorsDark();
+        else
+            ImGui.StyleColorsLight();
+            
+        var initModules = GlobalObjectManager.ObjectManager.GetList<IImGuiInitializeModule>();
+        if (initModules is not null)
+            foreach (var module in initModules)
+                module.Initialize(io);
+                
+        rlImGui.EndInitImGui();
+        _initialized = true;
+        
+        rlImGui.GetMouseCursorPosition = GetMouseCursorPosition;
+        rlImGui.GetScreenSize = GetScreenSize;
+    }
+
     public void PreUpdate(float deltaTime)
     {
-        if (!_initialized)
-        {
-            RenderTarget = GlobalObjectManager.ObjectManager.Get<IRenderTargetStrategy>(_targetRenderTarget);
-            _renderService = GlobalObjectManager.ObjectManager.Get<RenderService>()!;
-            _gameHost = GlobalObjectManager.ObjectManager.Get<GameHost>()!;
-            
-            if (RenderTarget is BasicScreenRenderTarget)
-                UseHighDpi = true;
-            
-            rlImGui.BeginInitImGui();
-            var io = ImGui.GetIO();
-            
-            if (_darkMode)
-                ImGui.StyleColorsDark();
-            else
-                ImGui.StyleColorsLight();
-            
-            var initModules = GlobalObjectManager.ObjectManager.GetList<IImGuiInitializeModule>();
-            if (initModules is not null)
-                foreach (var module in initModules)
-                    module.Initialize(io);
-                
-            rlImGui.EndInitImGui();
-            _initialized = true;
-        
-            rlImGui.GetMouseCursorPosition = GetMouseCursorPosition;
-            rlImGui.GetScreenSize = GetScreenSize;
-        }
     }
 
     public void Update(float deltaTime)

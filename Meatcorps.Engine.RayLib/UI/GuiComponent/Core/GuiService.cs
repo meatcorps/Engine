@@ -13,6 +13,11 @@ public class GuiService : IBackgroundService
     public ResourcePool<List<BaseGuiItem>> Pool { get; } =
         new(10, true, () => new List<BaseGuiItem>(), list => list.Clear());
 
+    public void Initialize()
+    {
+        
+    }
+
     public void PreUpdate(float deltaTime)
     {
         Start();

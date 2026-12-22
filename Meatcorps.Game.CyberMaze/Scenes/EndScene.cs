@@ -56,13 +56,13 @@ public class EndScene : BaseScene
         {
             if (_guiSettings.IsBackPressed)
             {
-                GameHost.SwitchScene(new IntroScene());
+                SceneManager.SwitchScene(new IntroScene());
             }
         }
         
         _timer.Update(true, deltaTime);
         if (_timer.Output || (TimeLeft < 12 && (_controller.GetState(1, GameInput.Action).IsPressed || _controller.GetState(2, GameInput.Action).IsPressed)))
-            GameHost.SwitchScene(new IntroScene());
+            SceneManager.SwitchScene(new IntroScene());
     }
 
     protected override void OnDispose()

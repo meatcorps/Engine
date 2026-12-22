@@ -20,11 +20,12 @@ public class Editor: BaseImGuiTool
     private int _currentFileIndex;
     private ICameraFixedWidthAndHeight _camera = null!;
     private MainScene? _scene = null;
+    private IRenderTargetStrategy _finalRenderer;
 
     public override void Initialize()
     {
         _scene = (Scene as MainScene)!;
-        
+        _finalRenderer = GlobalObjectManager.ObjectManager.Get<IRenderTargetStrategy>("FINAL")!;
         if (GlobalObjectManager.ObjectManager.Get<ICamera>()! is ICameraFixedWidthAndHeight camera)
             _camera = camera;
     }
@@ -118,7 +119,7 @@ public class Editor: BaseImGuiTool
         if (BlockTheEditor)
         {
             var mousePosition = Raylib.GetMousePosition() /
-                                ((float) Scene.GameHost.Width / _camera.TargetWidth);
+                                ((float)_finalRenderer.RenderWidth / _camera.TargetWidth);
 
             Raylib.DrawTriangleLines(mousePosition, mousePosition + new Vector2(5, 30),
                 mousePosition + new Vector2(30, 15), Color.White);

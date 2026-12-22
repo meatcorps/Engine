@@ -9,6 +9,7 @@ using Meatcorps.Engine.Core.Utilities;
 using Meatcorps.Engine.RayLib.Abstractions;
 using Meatcorps.Engine.RayLib.Enums;
 using Meatcorps.Engine.RayLib.Input;
+using Meatcorps.Engine.RayLib.Interfaces;
 using Meatcorps.Engine.RayLib.UI.GuiComponent;
 using Meatcorps.Engine.RayLib.UI.GuiComponent.Components;
 using Meatcorps.Engine.RayLib.UI.GuiComponent.Core;
@@ -72,7 +73,8 @@ public class GameSettingsGameObject<TInput>: BaseGameObject where TInput : Enum
     
     private void LoadCurrentConfigurationData()
     {
-        _resolutionIndex = _screenResolutionIterator.GetModeIndex(Scene.GameHost.Width, Scene.GameHost.Height);
+        var renderTarget = GlobalObjectManager.ObjectManager.Get<IRenderTargetStrategy>("FINAL")!; 
+        _resolutionIndex = _screenResolutionIterator.GetModeIndex(renderTarget.RenderWidth, renderTarget.RenderHeight);
         _monitor = _config.GetOrDefault("Graphics", "Monitor", -1);
         
         if (Raylib.IsWindowFullscreen())
@@ -315,8 +317,10 @@ public class GameSettingsGameObject<TInput>: BaseGameObject where TInput : Enum
         if (_guiMenu.MenuIntSlider("Monitor", ref _monitor, minValue: -1,
                 maxValue: Raylib.GetMonitorCount() - 1))
         {
+            
+            var renderTarget = GlobalObjectManager.ObjectManager.Get<IRenderTargetStrategy>("FINAL")!; 
+            _resolutionIndex = _screenResolutionIterator.GetModeIndex(renderTarget.RenderWidth, renderTarget.RenderHeight);
             _screenResolutionIterator.Load(_monitor);
-            _resolutionIndex = _screenResolutionIterator.GetModeIndex(Scene.GameHost.Width, Scene.GameHost.Height);
             if (_resolutionIndex == -1) 
                 _resolutionIndex = _screenResolutionIterator.GetModes().Count() - 1;
         }

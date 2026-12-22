@@ -11,7 +11,12 @@ public class ArduinoControllerService : IBackgroundService
     {
         _arduinoController = arduinoController;
     }
-    
+
+    public void Initialize()
+    {
+        
+    }
+
     public void PreUpdate(float deltaTime)
     {
         _arduinoController.Update();

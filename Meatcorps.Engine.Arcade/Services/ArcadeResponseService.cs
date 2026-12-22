@@ -45,6 +45,11 @@ public class ArcadeResponseService : IBackgroundService, IDisposable
         _timeoutTimer = new TimerOn(value.Timeout);
     }
 
+    public void Initialize()
+    {
+        
+    }
+
     public void PreUpdate(float deltaTime)
     {
     }

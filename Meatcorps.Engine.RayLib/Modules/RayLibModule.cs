@@ -1,15 +1,18 @@
 using Meatcorps.Engine.Core.Data;
 using Meatcorps.Engine.Core.Interfaces.Config;
 using Meatcorps.Engine.Core.Interfaces.Resource;
+using Meatcorps.Engine.Core.Interfaces.Time;
 using Meatcorps.Engine.Core.ObjectManager;
 using Meatcorps.Engine.Core.Settings;
 using Meatcorps.Engine.Core.Storage.Services;
+using Meatcorps.Engine.LifeCycle.Tools;
 using Meatcorps.Engine.RayLib.Abstractions;
 using Meatcorps.Engine.RayLib.Camera;
 using Meatcorps.Engine.RayLib.Game;
 using Meatcorps.Engine.RayLib.Game.GameTasks;
 using Meatcorps.Engine.RayLib.Interfaces;
 using Meatcorps.Engine.RayLib.PostProcessing.Abstractions;
+using Meatcorps.Engine.RayLib.Providers;
 using Meatcorps.Engine.RayLib.Renderer;
 using Meatcorps.Engine.RayLib.Resources;
 using Raylib_cs;
@@ -34,6 +37,7 @@ public class RayLibModule
 
     public static RayLibModule Setup()
     {
+        GlobalObjectManager.ObjectManager.Register<ITimeService>(new TimeService(new RaylibTimeProvider()));
         GlobalObjectManager.ObjectManager.RegisterList<IResourceLoadOnInit>();
         GlobalObjectManager.ObjectManager.RegisterList<IPostProcessor>();
         GlobalObjectManager.ObjectManager.RegisterList<IGameLoopTask>();
@@ -162,7 +166,7 @@ public class RayLibModule
         GlobalObjectManager.ObjectManager.Add<IGameLoopTask>(new BackgroundServicesTask());
         GlobalObjectManager.ObjectManager.Add<IGameLoopTask>(new LoadAfterRayLibInitTask());
         GlobalObjectManager.ObjectManager.Add<IGameLoopTask>(new MouseTask());
-        GlobalObjectManager.ObjectManager.Add<IGameLoopTask>(new SceneTask());
+        var sceneTask = (SceneTask)GlobalObjectManager.ObjectManager.Add<IGameLoopTask>(new SceneTask());
 
         if (_camera is null)
             _camera = new FallBackCamera();
@@ -177,7 +181,7 @@ public class RayLibModule
 
         var gameHost = new GameHost(_initialWidth, _initialHeight, _title, _fps, _camera);
         gameHost.SetExistKey(_exitKey);
-        gameHost.SwitchScene(scene);
+        sceneTask.SwitchScene(scene);
 
         return this;
     }

@@ -309,6 +309,7 @@ public class NodeCollection
                 if (!node.IsNodeCollection)
                 {
                     unpacked.Nodes.Add(newId, node.Duplicate());
+                    unpacked.NodeMetaData.Add(new NodeMetaData(collection.Name, oldId, newId));
                     continue;
                 }
 
@@ -508,10 +509,12 @@ public record UnpackedNodeCollection
 {
     public AutoIndexedDictionary<Node> Nodes = new();
     public AutoIndexedDictionary<NodeConnection> Connections = new();
-
+    
     public int MainInputNodeIndex { get; set; } = -1;
 
     public int MainOutputNodeIndex { get; set; } = -1;
+    
+    public List<NodeMetaData> NodeMetaData = new();
     
     public UnpackedNodeCollection Duplicate()
     {
@@ -530,3 +533,5 @@ public record UnpackedNodeCollection
         return collection;
     }
 }
+
+public record NodeMetaData(string collectionName, int originalNodeId, int mappedNodeId);

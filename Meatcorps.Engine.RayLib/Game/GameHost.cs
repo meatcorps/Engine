@@ -1,9 +1,11 @@
 using System.Numerics;
 using Meatcorps.Engine.Core.Interfaces.Config;
+using Meatcorps.Engine.Core.Interfaces.Time;
 using Meatcorps.Engine.Core.ObjectManager;
 using Meatcorps.Engine.Core.Settings;
 using Meatcorps.Engine.Core.Storage.Data;
 using Meatcorps.Engine.Core.Utilities;
+using Meatcorps.Engine.LifeCycle.Tools;
 using Meatcorps.Engine.RayLib.Abstractions;
 using Meatcorps.Engine.RayLib.Enums;
 using Meatcorps.Engine.RayLib.Game.GameTasks;
@@ -16,7 +18,7 @@ namespace Meatcorps.Engine.RayLib.Game;
 public sealed class GameHost : IDisposable, IConfigChangeTracker
 {
     private readonly bool _gameHasAudio = false;
-    private readonly TimeService _timeService = new();
+    private readonly TimeService _timeService;
     private readonly string _title;
     private int _borderLessPosX;
     private int _borderLessPosY;
@@ -135,13 +137,6 @@ public sealed class GameHost : IDisposable, IConfigChangeTracker
     public void SetExistKey(KeyboardKey key = KeyboardKey.Null)
     {
         _exitKey = key;
-    }
-
-    public void SwitchScene(BaseScene scene)
-    {
-        foreach (var tasks in _gameLoopTasksForward)
-            if (tasks is SceneTask sceneTask)
-                sceneTask.SwitchScene(scene);
     }
 
     public void LoadGameLoopTasks()

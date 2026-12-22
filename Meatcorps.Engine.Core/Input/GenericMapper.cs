@@ -193,6 +193,11 @@ public class GenericMapper<T>: IInputMapper<T>, IBackgroundService where T : Enu
         return _inputMap.Keys.ToList();
     }
 
+    public void Initialize()
+    {
+        
+    }
+
     public void PreUpdate(float deltaTime)
     {
         foreach (var (_, playerInputs) in _inputMap)

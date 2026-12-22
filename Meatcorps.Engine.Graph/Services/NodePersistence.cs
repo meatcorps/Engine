@@ -173,6 +173,16 @@ public class NodePersistence
         writer.Write(1);
         writer.Write(collection.MainInputNodeIndex);
         writer.Write(collection.MainOutputNodeIndex);
+        
+        writer.Write(collection.NodeMetaData.Count);
+
+        foreach (var nodeMetaData in collection.NodeMetaData)
+        {
+            writer.Write(nodeMetaData.collectionName);
+            writer.Write(nodeMetaData.mappedNodeId);
+            writer.Write(nodeMetaData.originalNodeId);
+        }
+        
         writer.Write(collection.Connections.Count);
         foreach (var connection in collection.Connections)
         {
@@ -224,6 +234,16 @@ public class NodePersistence
             MainInputNodeIndex = reader.ReadInt32(),
             MainOutputNodeIndex = reader.ReadInt32()
         };
+        
+        var nodeMetaDataCount = reader.ReadInt32();
+        for (var i = 0; i < nodeMetaDataCount; i++)
+        {
+            var collectionName = reader.ReadString();
+            var mappedNodeId = reader.ReadInt32();
+            var originalNodeId = reader.ReadInt32();
+
+            collection.NodeMetaData.Add(new NodeMetaData(collectionName, mappedNodeId, originalNodeId));
+        }
 
         var connectionCount = reader.ReadInt32();
         for (var i = 0; i < connectionCount; i++)

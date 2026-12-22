@@ -1,14 +1,14 @@
-using Meatcorps.Engine.RayLib.Interfaces;
-using Raylib_cs;
+using Meatcorps.Engine.Core.Interfaces.Time;
 
-namespace Meatcorps.Engine.RayLib.Game;
+namespace Meatcorps.Engine.LifeCycle.Tools;
 
 public class TimeService : ITimeService
 {
-    private readonly double _startTime = Raylib.GetTime();
+    private readonly ITimeProvider _timeProvider;
+    private readonly double _startTime;
 
     private float _accumulator;
-    private double _lastTime = Raylib.GetTime();
+    private double _lastTime;
 
     public int MaxCatchUpCycles { get; set; } = 4;
     public float FixedUpdateRate { get; set; } = 60f;
@@ -21,9 +21,16 @@ public class TimeService : ITimeService
     public int StepsThisFrame { get; private set; }
     public bool HitCatchUpCapThisFrame { get; private set; }
 
+    public TimeService(ITimeProvider timeProvider)
+    {
+        _timeProvider = timeProvider;
+        _startTime = _timeProvider.NowInSeconds();
+        _lastTime = _startTime;
+    }
+    
     public void UpdateFrameTimes()
     {
-        var now = Raylib.GetTime();
+        var now = _timeProvider.NowInSeconds();
         var frameDeltaTime = (float)(now - _lastTime);
         _lastTime = now;
 

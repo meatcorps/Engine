@@ -47,7 +47,6 @@ public class Dispatcher : IBackgroundService
     /// </summary>
     public Dispatcher()
     {
-        GlobalObjectManager.ObjectManager.RegisterList<IBackgroundService>();
         GlobalObjectManager.ObjectManager.Add<IBackgroundService>(this);
         GlobalObjectManager.ObjectManager.Register(this);
         _logger = LoggingService.GetLogger<Dispatcher>();
@@ -94,6 +93,11 @@ public class Dispatcher : IBackgroundService
     public void Dispatch<T>(Func<T> threadTask, Action<T> onComplete)
     {
         _ = DispatchAsync(threadTask, onComplete);
+    }
+
+    public void Initialize()
+    {
+        
     }
 
     /// <summary>

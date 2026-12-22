@@ -134,7 +134,7 @@ public class ObjectManager : IDisposable
     /// Thrown if no <see cref="List{T}"/> or <see cref="HashSet{T}"/> is registered for the given type and tag.
     /// Call <see cref="RegisterList{T}"/> or <see cref="RegisterSet{T}"/> first.
     /// </exception>
-    public void Add<T>(T instance, string tag = "default") where T : class
+    public T Add<T>(T instance, string tag = "default") where T : class
     {
         var listKey = (typeof(List<T>), tag);
         var setKey = (typeof(HashSet<T>), tag);
@@ -142,13 +142,13 @@ public class ObjectManager : IDisposable
         if (_registry.TryGetValue(listKey, out var listObj) && listObj is List<T> list)
         {
             list.Add(instance);
-            return;
+            return instance;
         }
 
         if (_registry.TryGetValue(setKey, out var setObj) && setObj is HashSet<T> set)
         {
             set.Add(instance);
-            return;
+            return instance;
         }
 
         throw new InvalidOperationException(

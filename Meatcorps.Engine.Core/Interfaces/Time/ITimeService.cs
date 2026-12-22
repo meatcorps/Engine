@@ -1,4 +1,4 @@
-namespace Meatcorps.Engine.RayLib.Interfaces;
+namespace Meatcorps.Engine.Core.Interfaces.Time;
 
 public interface ITimeService
 {
@@ -8,4 +8,5 @@ public interface ITimeService
     float Alpha { get; } // 0..1 interpolation for rendering
     int StepsThisFrame { get; } // Diagnostics
     bool HitCatchUpCapThisFrame { get; } // Diagnostics
+    float DeltaMultiplier { get; set; }
 }

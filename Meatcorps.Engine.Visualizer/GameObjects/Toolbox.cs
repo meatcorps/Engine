@@ -20,6 +20,7 @@ public class Toolbox: BaseGameObject
     private ICameraFixedWidthAndHeight? _camera;
     private TextManager<FontEnum> _font = null!;
     private bool _ignoreMouse;
+    private IRenderTargetStrategy _finalRenderer = null!;
 
     public bool IsMouseOverToolbox { get; private set; }
 
@@ -29,12 +30,13 @@ public class Toolbox: BaseGameObject
         if (GlobalObjectManager.ObjectManager.Get<ICamera>()! is ICameraFixedWidthAndHeight camera)
             _camera = camera;
         _font = GlobalObjectManager.ObjectManager.Get<TextManager<FontEnum>>()!;
+        _finalRenderer = GlobalObjectManager.ObjectManager.Get<IRenderTargetStrategy>("FINAL")!;
     }
 
     protected override void OnUpdate(float deltaTime)
     {
         _mousePosition = Raylib.GetMousePosition() /
-                         ((float) Scene.GameHost.Width / _camera?.TargetWidth ?? 1);
+                         ((float) _finalRenderer.RenderWidth / _camera?.TargetWidth ?? 1);
         
         var totalHeight = 0;
         

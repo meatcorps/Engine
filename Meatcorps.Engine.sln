@@ -126,6 +126,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Dependency", "Dependency", 
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Meatcorps.Engine.Dependency", "Meatcorps.Engine.Dependency\Meatcorps.Engine.Dependency.csproj", "{0AF8F0E4-B4B1-43CB-B44F-82CE162EA0BB}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Meatcorps.Engine.LifeCycle", "Meatcorps.Engine.LifeCycle\Meatcorps.Engine.LifeCycle.csproj", "{97B172BB-1569-4775-A452-6F94DF1BF5F4}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -340,6 +342,10 @@ Global
 		{0AF8F0E4-B4B1-43CB-B44F-82CE162EA0BB}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{0AF8F0E4-B4B1-43CB-B44F-82CE162EA0BB}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{0AF8F0E4-B4B1-43CB-B44F-82CE162EA0BB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{97B172BB-1569-4775-A452-6F94DF1BF5F4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{97B172BB-1569-4775-A452-6F94DF1BF5F4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{97B172BB-1569-4775-A452-6F94DF1BF5F4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{97B172BB-1569-4775-A452-6F94DF1BF5F4}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{9F4FE9E3-4EE5-41B6-9EEB-B6AF597AF04B} = {BE6028C9-0015-457F-BCD2-DA31024F614D}
@@ -400,5 +406,6 @@ Global
 		{A9A192D0-05E4-4529-AB96-C9266800B95C} = {BE6028C9-0015-457F-BCD2-DA31024F614D}
 		{FA65D901-9CD8-461F-B524-9DA90DA4E6D2} = {A9A192D0-05E4-4529-AB96-C9266800B95C}
 		{0AF8F0E4-B4B1-43CB-B44F-82CE162EA0BB} = {A9A192D0-05E4-4529-AB96-C9266800B95C}
+		{97B172BB-1569-4775-A452-6F94DF1BF5F4} = {BE6028C9-0015-457F-BCD2-DA31024F614D}
 	EndGlobalSection
 EndGlobal

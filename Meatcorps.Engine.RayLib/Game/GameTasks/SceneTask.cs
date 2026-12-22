@@ -34,7 +34,6 @@ public class SceneTask : IGameLoopTask
         {
             if (_newSceneToLoad is not null)
             {
-                _newSceneToLoad.SetGameHost(_host);
                 var currentScene = GlobalObjectManager.ObjectManager.Get<BaseScene>();
                 if (currentScene != null)
                 {
@@ -80,7 +79,7 @@ public class SceneTask : IGameLoopTask
 
         if (type == GameLoopType.Render)
         {
-            activeScene.Draw();
+            activeScene.Draw(0);
             _host.RenderService.Render();
         }
         
