@@ -1,6 +1,7 @@
 using Meatcorps.Engine.Core.Interfaces.Config;
 using Meatcorps.Engine.Core.Interfaces.Services;
 using Meatcorps.Engine.Core.ObjectManager;
+using Meatcorps.Engine.Jobs;
 using Meatcorps.Engine.RayLib.Interfaces;
 using Meatcorps.Engine.RayLib.Resources;
 using Raylib_cs;
@@ -113,7 +114,7 @@ public sealed class SoundFxManager<TSfx> : IBackgroundService, IMasterVolume, IC
                     firstSound = s;
                 }
                 else
-                    await GlobalObjectManager.ObjectManager.Get<ResourceManager>()!.AddTaskToMainThread(() =>
+                    await GlobalObjectManager.ObjectManager.Get<Dispatcher>()!.AddTaskToMainThread(() =>
                         s = Raylib.LoadSoundAlias(firstSound));
 
                 if (!Raylib.IsSoundValid(s))

@@ -1,8 +1,10 @@
+using Meatcorps.Engine.Jobs;
+using Meatcorps.Engine.LifeCycle.Interfaces;
 using Meatcorps.Engine.RayLib.Interfaces;
 
 namespace Meatcorps.Engine.RayLib.Resources;
 
-public class UniversalResourceLoader: IResourceLoadOnInit
+public class UniversalResourceLoader: IAfterInitialize
 {
     private readonly Action _onLoaded;
     public int TotalResources => 0;
@@ -12,10 +14,9 @@ public class UniversalResourceLoader: IResourceLoadOnInit
     {
         _onLoaded = onLoaded;
     }
-    
-    public Task Load()
+
+    public void LoadDispatch(Dispatcher dispatcher)
     {
         _onLoaded();
-        return Task.CompletedTask;
     }
 }

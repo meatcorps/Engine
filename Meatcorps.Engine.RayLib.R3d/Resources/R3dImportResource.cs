@@ -1,11 +1,13 @@
 using Meatcorps.Engine.Core.ObjectManager;
+using Meatcorps.Engine.Jobs;
+using Meatcorps.Engine.LifeCycle.Interfaces;
 using Meatcorps.Engine.RayLib.Interfaces;
 using Meatcorps.Engine.RayLib.R3d.Interfaces;
 using R3D_cs;
 
 namespace Meatcorps.Engine.RayLib.R3d.Resources;
 
-public sealed class R3dImportResource : IResourceLoadOnInit, IR3dDispose
+public sealed class R3dImportResource : IAfterInitialize, IR3dDispose
 {
     private readonly string _path;
     private ImportFlags _flags = ImportFlags.RetainMeshData | ImportFlags.RetainMeshNames;
@@ -17,8 +19,8 @@ public sealed class R3dImportResource : IResourceLoadOnInit, IR3dDispose
     private R3dImportResource(string path)
     {
         _path = path;
-        GlobalObjectManager.ObjectManager.RegisterList<IResourceLoadOnInit>();
-        GlobalObjectManager.ObjectManager.Add<IResourceLoadOnInit>(this);
+        GlobalObjectManager.ObjectManager.RegisterList<IAfterInitialize>();
+        GlobalObjectManager.ObjectManager.Add<IAfterInitialize>(this);
         GlobalObjectManager.ObjectManager.Register(this, path.Replace("\\", "/"));
         GlobalObjectManager.ObjectManager.RegisterList<IR3dDispose>();
         GlobalObjectManager.ObjectManager.Add<IR3dDispose>(this);
@@ -72,14 +74,17 @@ public sealed class R3dImportResource : IResourceLoadOnInit, IR3dDispose
         }
     }
     
-    public async Task Load()
-    {
-        _importer = R3D.LoadImporter(_path, _flags);
-        ResourcesLoaded = 1;
-    }
-    
     public void DisposeR3d()
     {
         R3D.UnloadImporter(_importer);
+    }
+
+    public void LoadDispatch(Dispatcher dispatcher)
+    {
+        dispatcher.DispatchTask(() =>
+        {
+            _importer = R3D.LoadImporter(_path, _flags);
+            return Task.CompletedTask;
+        }, () => { });
     }
 }

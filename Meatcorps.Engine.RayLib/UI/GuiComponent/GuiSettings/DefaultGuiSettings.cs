@@ -1,13 +1,15 @@
 using Meatcorps.Engine.Core.Enums;
 using Meatcorps.Engine.Core.Input;
 using Meatcorps.Engine.Core.ObjectManager;
+using Meatcorps.Engine.Jobs;
+using Meatcorps.Engine.LifeCycle.Interfaces;
 using Meatcorps.Engine.RayLib.Audio;
 using Meatcorps.Engine.RayLib.Interfaces;
 using Raylib_cs;
 
 namespace Meatcorps.Engine.RayLib.UI.GuiComponent.GuiSettings;
 
-public class DefaultGuiSettings<TGameInput, TGameAudio> : IGuiSettings, IResourceLoadOnInit
+public class DefaultGuiSettings<TGameInput, TGameAudio> : IGuiSettings, IAfterInitialize
     where TGameAudio : struct, Enum
     where TGameInput : Enum
 {
@@ -150,16 +152,6 @@ public class DefaultGuiSettings<TGameInput, TGameAudio> : IGuiSettings, IResourc
         _backInput.Update();
     }
 
-    public int TotalResources => 0;
-    public int ResourcesLoaded => 0;
-
-    public Task Load()
-    {
-        _audioManager = GlobalObjectManager.ObjectManager.Get<SoundFxManager<TGameAudio>>()!;
-        _inputRouter = GlobalObjectManager.ObjectManager.Get<PlayerInputRouter<TGameInput>>()!;
-        return Task.CompletedTask;
-    }
-
     private bool GetButton(TGameInput? key)
     {
         if (key is null)
@@ -188,5 +180,11 @@ public class DefaultGuiSettings<TGameInput, TGameAudio> : IGuiSettings, IResourc
     {
         if (_enableSound && sound is not null)
             _audioManager.Play(sound.Value, volume);
+    }
+
+    public void LoadDispatch(Dispatcher dispatcher)
+    {
+        _audioManager = GlobalObjectManager.ObjectManager.Get<SoundFxManager<TGameAudio>>()!;
+        _inputRouter = GlobalObjectManager.ObjectManager.Get<PlayerInputRouter<TGameInput>>()!;
     }
 }

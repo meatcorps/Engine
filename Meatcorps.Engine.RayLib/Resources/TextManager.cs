@@ -1,11 +1,13 @@
 using Meatcorps.Engine.Core.ObjectManager;
+using Meatcorps.Engine.Jobs;
+using Meatcorps.Engine.LifeCycle.Interfaces;
 using Meatcorps.Engine.RayLib.Enums;
 using Meatcorps.Engine.RayLib.Interfaces;
 using Raylib_cs;
 
 namespace Meatcorps.Engine.RayLib.Resources;
 
-public sealed class TextManager<T> : IResourceLoadOnInit, IDisposable, IDefaultFont where T : Enum
+public sealed class TextManager<T> : IAfterInitialize, IDisposable, IDefaultFont where T : Enum
 {
     private readonly List<(string, T, int, TextureFilter, int[]? codePoints)> _fontPaths = new();
     private readonly Dictionary<T, Font> _fonts = new();
@@ -39,38 +41,33 @@ public sealed class TextManager<T> : IResourceLoadOnInit, IDisposable, IDefaultF
         _fonts.Clear();
     }
 
-    public int TotalResources => _fontPaths.Count;
-    public int ResourcesLoaded => _fonts.Count;
-
     private object _addLock = new object();
-    
-    public async Task Load()
+
+    public void LoadDispatch(Dispatcher dispatcher)
     {
         if (_isLoaded)
             return;
         _isLoaded = true;
-        var tasks = new List<Task>();
         
         foreach (var fontToBeLoaded in _fontPaths)
         {
-            tasks.Add(Task.Run(async () =>
-            {
-                var font = await GlobalObjectManager.ObjectManager.Get<IRaylibResource>()!.LoadFontEx(fontToBeLoaded.Item1,
-                    fontToBeLoaded.Item3, fontToBeLoaded.codePoints, fontToBeLoaded.codePoints?.Length ?? 0);
-            
-                await GlobalObjectManager.ObjectManager.Get<ResourceManager>()!.AddTaskToMainThread(() =>
+            dispatcher.DispatchTask(async () =>
                 {
-                    Raylib.SetTextureFilter(font.Texture, fontToBeLoaded.Item4);
-                });
+                    var font = await GlobalObjectManager.ObjectManager.Get<IRaylibResource>()!.LoadFontEx(fontToBeLoaded.Item1,
+                        fontToBeLoaded.Item3, fontToBeLoaded.codePoints, fontToBeLoaded.codePoints?.Length ?? 0);
             
-                lock (_addLock)
-                {
-                    _fonts.Add(fontToBeLoaded.Item2, font);
-                }
-            }));
+                    lock (_addLock)
+                    {
+                        _fonts.Add(fontToBeLoaded.Item2, font);
+                    }
+                    
+                    await dispatcher.AddTaskToMainThread(() =>
+                    {
+                        Raylib.SetTextureFilter(font.Texture, fontToBeLoaded.Item4);
+                    });
+                }, () => { }
+            );
         }
-        
-        await Task.WhenAll(tasks);
     }
 
     public TextManager<T> AddFont(string fontPath, T type, int size = 32, TextureFilter filter = TextureFilter.Point,

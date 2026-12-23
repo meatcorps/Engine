@@ -1,3 +1,4 @@
+using Meatcorps.Engine.Core.Extensions;
 using Meatcorps.Engine.Core.Interfaces.Services;
 using Meatcorps.Engine.Core.Interfaces.Time;
 using Meatcorps.Engine.Core.ObjectManager;
@@ -30,6 +31,8 @@ public abstract class BaseScene : IDisposable
     public RaylibSceneManager SceneManager { get; private set; } = null!;
     public RenderService RenderService { get; private set; } = null!;
     
+    public virtual string Profile { get; set; } = "default";
+    
     public BaseScene()
     {
         SceneObjectManager.Register(this);
@@ -37,9 +40,6 @@ public abstract class BaseScene : IDisposable
         SceneObjectManager.RegisterList<BaseGameObject>();
         SceneObjectManager.RegisterList<IBackgroundService>();
         SceneObjectManager.RegisterList<IDisposable>();
-        TimeService = GlobalObjectManager.ObjectManager.Get<ITimeService>()!;
-        SceneManager = GlobalObjectManager.ObjectManager.Get<RaylibSceneManager>()!;
-        RenderService = GlobalObjectManager.ObjectManager.Get<RenderService>()!;
         
         _type = GetType();
     }
@@ -157,6 +157,10 @@ public abstract class BaseScene : IDisposable
     private const string SCENE_INITIALIZE = "Scene.Initialize";
     public void Initialize()
     {
+        TimeService = GlobalObjectManager.ObjectManager.Get<ITimeService>()!;
+        SceneManager = GlobalObjectManager.ObjectManager.Get<RaylibSceneManager>()!;
+        RenderService = GlobalObjectManager.ObjectManager.Get<RenderService>()!;
+        
         using (Profiler.Instance.StartProfile(_type, SCENE_INITIALIZE))
         {
             OnInitialize();
@@ -178,7 +182,8 @@ public abstract class BaseScene : IDisposable
     {
         if (Paused || !Enabled || IsDisposed)
             return;
-
+        
+        // TODO: Multiple active scenes currently share the host's time multiplier.
         TimeService.DeltaMultiplier = UpdateTimeMultiplier;
 
         foreach (var backgroundService in SceneObjectManager.GetList<IBackgroundService>()!)

@@ -1,44 +1,40 @@
 using ImGuiNET;
 using Meatcorps.Engine.Core.ObjectManager;
+using Meatcorps.Engine.Jobs;
+using Meatcorps.Engine.LifeCycle.Interfaces;
 using Meatcorps.Engine.RayLib.ImGuiTools.Controllers;
 using Meatcorps.Engine.RayLib.Interfaces;
 using Meatcorps.Engine.RayLib.Resources;
 
 namespace Meatcorps.Engine.RayLib.ImGuiTools;
 
-public class ImGuiTextManager<T>: IResourceLoadOnInit, IDisposable where T : Enum
+public class ImGuiTextManager<T>: IAfterInitialize, IDisposable where T : Enum
 {
     private bool _loaded;
-    private int _totalResources;
     private static Dictionary<T, byte[]> _loadedFonts = new ();
     private static Dictionary<(T, int), ImFontPtr> _loadedFontsPtr = new ();
     private static UseFontDisposable _useFontDisposableDisposable = new();
     private static bool _disposed;
     
-    public int TotalResources
-    {
-        get
-        {
-            if (_loaded)
-                return _totalResources;
-
-            _totalResources = GlobalObjectManager.ObjectManager.Get<TextManager<T>>()!.TotalResources;
-            _loaded = true;
-            return _totalResources;
-        }
-    }
-
-    public int ResourcesLoaded { get; private set; }
-    
     public Task Load()
     {
-        foreach (var fonts in GlobalObjectManager.ObjectManager.Get<TextManager<T>>()!.GetFontRegistrations())
-        {
-            _loadedFonts.TryAdd(fonts.Item1,
-                GlobalObjectManager.ObjectManager.Get<IRaylibResource>()!.LoadBytes(fonts.Item2));
-        }
+        
         
         return Task.CompletedTask;
+    }
+
+    public void LoadDispatch(Dispatcher dispatcher)
+    {
+        dispatcher.DispatchTask(() =>
+        {
+            foreach (var fonts in GlobalObjectManager.ObjectManager.Get<TextManager<T>>()!.GetFontRegistrations())
+            {
+                _loadedFonts.TryAdd(fonts.Item1,
+                    GlobalObjectManager.ObjectManager.Get<IRaylibResource>()!.LoadBytes(fonts.Item2));
+            }
+            return Task.CompletedTask;
+        }, () => { });
+        
     }
 
     public void RequireFont(ImGuiIOPtr io, T font, int size)
@@ -59,8 +55,6 @@ public class ImGuiTextManager<T>: IResourceLoadOnInit, IDisposable where T : Enu
             config->FontDataOwnedByAtlas = 0;
             fixed (byte* fontPtr = fontData)
                 _loadedFontsPtr.Add((font, size), io.Fonts.AddFontFromMemoryTTF((IntPtr)fontPtr, fontData.Length, size, config));
-            
-            ResourcesLoaded++;
         }
     }
 

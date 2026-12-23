@@ -74,8 +74,8 @@ public class PrimaryLifeCycleTaskWatcher : ILifeCycleTaskWatcher
                 }
             }
             
-            foreach (var backgroundService in _backgroundServices)
-                backgroundService.PreUpdate(deltaTime);
+            for (var i = 0; i < _backgroundServices.Count; i++)
+                _backgroundServices[i].PreUpdate(deltaTime);
             
             foreach (var task in _runningTasks)
             {
@@ -98,12 +98,12 @@ public class PrimaryLifeCycleTaskWatcher : ILifeCycleTaskWatcher
                     task.SyncFrame();
                 }
             }
-            
-            foreach (var backgroundService in _backgroundServices)
-                backgroundService.Update(deltaTime);
-            
-            foreach (var backgroundService in _backgroundServices)
-                backgroundService.LateUpdate(deltaTime);
+
+            for (var i = 0; i < _backgroundServices.Count; i++)
+                _backgroundServices[i].Update(deltaTime);
+                
+            for (var i = 0; i < _backgroundServices.Count; i++)
+                _backgroundServices[i].LateUpdate(deltaTime);
 
             while (_tasksToRemove.TryDequeue(out var task))
             {
@@ -145,6 +145,12 @@ public abstract class PrimaryLifeCycleTask
     public abstract Task Task { get; protected set; }
     public int Priority { get; protected set; }
     public virtual bool AutoRestart { get; protected set; } = false;
+
+    public PrimaryLifeCycleTask()
+    {
+        GlobalObjectManager.ObjectManager.RegisterList<PrimaryLifeCycleTask>();
+        GlobalObjectManager.ObjectManager.Add<PrimaryLifeCycleTask>(this);
+    }
 
     public abstract void Start();
 

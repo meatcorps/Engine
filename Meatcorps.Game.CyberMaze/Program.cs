@@ -94,7 +94,7 @@ if (settings.GetOrDefault("ArcadeGame", "Standalone", true, false))
     });
 }
 
-using var _ = RayLibModule.Setup()
+_ = RayLibModule.Setup()
     .SetTitle("Meatcorps " + GlobalObjectManager.ObjectManager.Get<ArcadeGame>()!.Name)
     .SetInitialSize(1920, 1080)
     .AutoSize()

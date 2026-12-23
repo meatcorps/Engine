@@ -1,4 +1,5 @@
 using Meatcorps.Engine.Core.ObjectManager;
+using Meatcorps.Engine.LifeCycle.Interfaces;
 using Meatcorps.Engine.RayLib.Interfaces;
 
 namespace Meatcorps.Engine.RayLib.R3d.Resources;
@@ -15,7 +16,7 @@ public static class R3dRegistrationHelper
 
         foreach (var file in files)
         {
-            IResourceLoadOnInit? type = null;
+            IAfterInitialize? type = null;
             if (file.EndsWith(".hdr", StringComparison.OrdinalIgnoreCase))
             {
                 

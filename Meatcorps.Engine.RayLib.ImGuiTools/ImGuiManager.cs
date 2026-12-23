@@ -28,7 +28,6 @@ public class ImGuiManager: IBackgroundService, IRenderer, IDisposable
     private Queue<BaseImGuiTool> _imGuiRequireInitialize = new Queue<BaseImGuiTool>();
     private Queue<BaseImGuiTool> _imGuiRequireRemove = new Queue<BaseImGuiTool>();
     private float _deltaTime;
-    private GameHost _gameHost = null!;
     private bool _darkMode = true;
     
     public ImGuiManager(string targetRenderTarget = "UI", bool darkMode = true, int sceneLayer = 1, int layer = 1)
@@ -62,7 +61,6 @@ public class ImGuiManager: IBackgroundService, IRenderer, IDisposable
     {
         RenderTarget = GlobalObjectManager.ObjectManager.Get<IRenderTargetStrategy>(_targetRenderTarget);
         _renderService = GlobalObjectManager.ObjectManager.Get<RenderService>()!;
-        _gameHost = GlobalObjectManager.ObjectManager.Get<GameHost>()!;
             
         if (RenderTarget is BasicScreenRenderTarget)
             UseHighDpi = true;
@@ -117,8 +115,8 @@ public class ImGuiManager: IBackgroundService, IRenderer, IDisposable
     private Vector2 GetMouseCursorPosition()
     {
         var mouse = Raylib.GetMousePosition();
-        var scaleX = _gameHost.Width / RenderTarget!.RenderWidth;
-        var scaleY = _gameHost.Height / RenderTarget!.RenderHeight;
+        var scaleX = Raylib.GetScreenWidth() / RenderTarget!.RenderWidth;
+        var scaleY = Raylib.GetScreenHeight() / RenderTarget!.RenderHeight;
         return new Vector2(
             mouse.X / scaleX,
             mouse.Y / scaleY

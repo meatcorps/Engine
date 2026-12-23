@@ -181,7 +181,7 @@ public class LevelScene : BaseScene
         _parser.Load();
 
         SceneObjectManager.Register(_level);
-        var cameraManager = new CameraControllerGameObject(GlobalObjectManager.ObjectManager.Get<ICamera>()!);
+        var cameraManager = new CameraControllerGameObject(GlobalObjectManager.ObjectManager.Get<IRenderTargetStrategy>()!.Camera!);
         var center = new Vector2(320 - ((640f - _level.LevelWidth * _level.GridSize) / 2),
             180 - ((360f - _level.LevelHeight * _level.GridSize) / 2));
 
@@ -452,8 +452,9 @@ public class LevelScene : BaseScene
 
         if (DemoMode)
         {
-            GlobalObjectManager.ObjectManager.Get<BaseScene>()!.RemoveScene(this);
-            GlobalObjectManager.ObjectManager.Get<BaseScene>()!.AddScene(new LevelScene(_levelPath, true));
+            var primaryScene = GlobalObjectManager.ObjectManager.Get<BaseScene>()!;
+            primaryScene.RemoveScene(this);
+            primaryScene.AddScene(new LevelScene(_levelPath, true));
             return;
         }
 

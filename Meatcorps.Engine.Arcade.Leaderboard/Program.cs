@@ -27,7 +27,7 @@ GlobalObjectManager.ObjectManager.Register(new ArcadeDataService());
 
 Raylib.SetTraceLogLevel(TraceLogLevel.Warning);
 
-using var _ = RayLibModule.Setup()
+_ = RayLibModule.Setup()
     .SetTitle("Meatcorps Leaderboard")
     .SetInitialSize(1920, 1080)
     .SetFixedSizeCamera(640, 360)

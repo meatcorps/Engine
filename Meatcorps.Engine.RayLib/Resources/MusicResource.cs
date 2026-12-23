@@ -3,12 +3,14 @@ using Meatcorps.Engine.Core.Interfaces.Config;
 using Meatcorps.Engine.Core.Interfaces.Services;
 using Meatcorps.Engine.Core.ObjectManager;
 using Meatcorps.Engine.Core.Storage.Data;
+using Meatcorps.Engine.Jobs;
+using Meatcorps.Engine.LifeCycle.Interfaces;
 using Meatcorps.Engine.RayLib.Audio;
 using Meatcorps.Engine.RayLib.Interfaces;
 
 namespace Meatcorps.Engine.RayLib.Resources;
 
-public class MusicResource<T> : IResourceLoadOnInit, IAudioInitNeeded where T : struct, Enum
+public class MusicResource<T> : IAfterInitialize, IAudioInitNeeded where T : struct, Enum
 {
     private readonly Dictionary<T, (string path, float volume)> _music = new();
     private float _masterVolume;
@@ -19,12 +21,11 @@ public class MusicResource<T> : IResourceLoadOnInit, IAudioInitNeeded where T : 
         _masterVolume = config.GetOrDefault("Audio", "MusicVolume", 1f);
     }
 
-    public int TotalResources { get; private set; }
-    public int ResourcesLoaded => _taskDone.Count;
-
     private ConcurrentBag<bool> _taskDone = new();
     
-    public async Task Load()
+    
+
+    public void LoadDispatch(Dispatcher dispatcher)
     {
         var resource = GlobalObjectManager.ObjectManager.Get<IRaylibResource>()!;
         var nonExisting = new List<string>();
@@ -37,46 +38,47 @@ public class MusicResource<T> : IResourceLoadOnInit, IAudioInitNeeded where T : 
         {
             if (resource.Exists(v.path))
             {
-                tasks.Add(Task.Run(async () =>
+                tasks.Add(dispatcher.DispatchTaskAsync(async () =>
                 {
                     await manager.Load(k, v.path);
-                    _taskDone.Add(true);
-                })); 
+                    
+                }, () => { }));
             }
             else
             {
                 nonExisting.Add($"{k} -> {v.path} does not map to a file");
-                tasks.Add(Task.Run(async () =>
+                tasks.Add(dispatcher.DispatchTaskAsync(async () =>
                 {
                     await manager.Load(k, Path.Combine("Assets", "PlaceHolders", "music.mp3"));
-                    _taskDone.Add(true);
-                })); 
+                }, () => { }));
             }
         }
-        
-        await Task.WhenAll(tasks);
 
-        foreach (var e in Enum.GetValues<T>())
-            if (!_music.ContainsKey(e)) 
-                nonExisting.Add($"{e} is not mapped!");
+        _ = Task.Run(async () =>
+        {
+            await Task.WhenAll(tasks);
+            
+            foreach (var e in Enum.GetValues<T>())
+                if (!_music.ContainsKey(e)) 
+                    nonExisting.Add($"{e} is not mapped!");
 
-        if (nonExisting.Any())
-            Console.WriteLine("Missing music files: Using failback " + Path.Combine("Assets", "PlaceHolders", "music.mp3") + ": \n" + string.Join("\n ", nonExisting));
+            if (nonExisting.Any())
+                Console.WriteLine("Missing music files: Using failback " + Path.Combine("Assets", "PlaceHolders", "music.mp3") + ": \n" + string.Join("\n ", nonExisting));
 
-        _music.Clear();
-        GlobalObjectManager.ObjectManager.RegisterList<IMasterVolume>();
-        GlobalObjectManager.ObjectManager.Register(manager);
-        GlobalObjectManager.ObjectManager.Add<IBackgroundService>(manager);
-        GlobalObjectManager.ObjectManager.Add<IMasterVolume>(manager);
-        manager.SetMasterVolume(_masterVolume);
+            _music.Clear();
+            GlobalObjectManager.ObjectManager.RegisterList<IMasterVolume>();
+            GlobalObjectManager.ObjectManager.Register(manager);
+            GlobalObjectManager.ObjectManager.Add<IBackgroundService>(manager);
+            GlobalObjectManager.ObjectManager.Add<IMasterVolume>(manager);
+            manager.SetMasterVolume(_masterVolume);
 
-        GlobalObjectManager.ObjectManager.Register(new VolumeManager());
+            GlobalObjectManager.ObjectManager.Register(new VolumeManager());
+        });
     }
 
     public MusicResource<T> AddMusic(T k, string path, float volume = 1f)
     {
         _music[k] = (path, volume);
-        TotalResources = _music.Count;
         return this;
     }
 
@@ -92,7 +94,6 @@ public class MusicResource<T> : IResourceLoadOnInit, IAudioInitNeeded where T : 
             if (!_music.ContainsKey(e))
             {
                 _music.Add(e, (path, 0f));
-                TotalResources = _music.Count;
             }
 
         return this;

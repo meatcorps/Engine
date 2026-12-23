@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using Meatcorps.Engine.Core.Interfaces.Services;
 using Meatcorps.Engine.Core.ObjectManager;
 using Microsoft.Extensions.Logging;
@@ -19,6 +20,8 @@ public class Dispatcher : IBackgroundService
     private List<(Task, Action)> _currentTasks = new();
     private readonly ILogger<Dispatcher> _logger;
 
+    private readonly ConcurrentQueue<Tuple<Action, TaskCompletionSource>> _mainTaskRunner = new();
+    
     /// <summary>
     /// Gets the total number of tasks dispatched for the active batch.
     /// </summary>
@@ -53,6 +56,14 @@ public class Dispatcher : IBackgroundService
     }
 
     /// <summary>
+    /// Marks the dispatcher as ready to process newly submitted work through its background dispatch flow.
+    /// </summary>
+    public void MarkReady()
+    {
+        _ready = true;
+    }
+
+    /// <summary>
     /// Dispatches a background task with a main-thread completion callback.
     /// Before the dispatcher is ready, both actions execute synchronously
     /// on the calling thread.
@@ -83,6 +94,38 @@ public class Dispatcher : IBackgroundService
 
         return task;
     }
+    
+    public Task<T> DispatchAsync<T>(Task<T> threadTask, Action<T> onComplete)
+    {
+        if (!_ready)
+        {
+            throw new InvalidOperationException("Dispatcher is not ready.");
+        }
+
+        lock (_lock)
+        {
+            _currentTasks.Add((threadTask, () => onComplete(threadTask.Result)));
+            TotalTasks++;
+        }
+
+        return threadTask;
+    }
+    
+    public Task DispatchAsync(Task threadTask, Action onComplete)
+    {
+        if (!_ready)
+        {
+            throw new InvalidOperationException("Dispatcher is not ready.");
+        }
+
+        lock (_lock)
+        {
+            _currentTasks.Add((threadTask, onComplete));
+            TotalTasks++;
+        }
+
+        return threadTask;
+    }
 
     /// <summary>
     /// Dispatches background work and schedules its completion callback without returning the created task.
@@ -93,6 +136,41 @@ public class Dispatcher : IBackgroundService
     public void Dispatch<T>(Func<T> threadTask, Action<T> onComplete)
     {
         _ = DispatchAsync(threadTask, onComplete);
+    }
+    
+    public void Dispatch<T>(Task<T> threadTask, Action<T> onComplete)
+    {
+        _ = DispatchAsync(threadTask, onComplete);
+    }
+    
+    public void Dispatch(Task threadTask, Action onComplete)
+    {
+        _ = DispatchAsync(threadTask, onComplete);
+    }
+
+    public Task DispatchTaskAsync(Func<Task> threadTask, Action onComplete)
+    {
+        if (!_ready)
+            throw new InvalidOperationException("Dispatcher is not ready.");
+
+        return DispatchAsync(Task.Run(threadTask), onComplete);
+    }
+
+    public void DispatchTask(Func<Task> threadTask, Action onComplete)
+    {
+        _ = DispatchTaskAsync(threadTask, onComplete);
+    }
+    
+    /// <summary>
+    /// Queues the specified action to run on the main thread and completes when the action has been processed.
+    /// </summary>
+    /// <param name="task">The action to execute on the main thread.</param>
+    /// <returns>A task that completes after the queued action has run.</returns>
+    public async Task AddTaskToMainThread(Action task)
+    {
+        var tcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _mainTaskRunner.Enqueue(Tuple.Create(task, tcs));
+        await tcs.Task;
     }
 
     public void Initialize()
@@ -108,6 +186,12 @@ public class Dispatcher : IBackgroundService
     /// </param>
     public void PreUpdate(float deltaTime)
     {
+        while (_mainTaskRunner.TryDequeue(out var task))
+        {
+            task.Item1();
+            task.Item2.SetResult();
+        }
+        
         _ready = true;
         var total = 0;
         lock (_lock)
@@ -130,6 +214,7 @@ public class Dispatcher : IBackgroundService
                     try
                     {
                         task.Item2();
+                        _logger.LogInformation("Task completed: {0}/{1}", TotalTasksCompleted, TotalTasks);
                     }
                     catch (Exception ex)
                     {

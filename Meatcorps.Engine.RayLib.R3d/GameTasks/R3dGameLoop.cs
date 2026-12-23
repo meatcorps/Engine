@@ -1,19 +1,18 @@
 using Meatcorps.Engine.Core.Data;
 using Meatcorps.Engine.Core.Interfaces.Config;
 using Meatcorps.Engine.Core.ObjectManager;
-using Meatcorps.Engine.RayLib.Enums;
-using Meatcorps.Engine.RayLib.Game;
-using Meatcorps.Engine.RayLib.Interfaces;
+using Meatcorps.Engine.LifeCycle;
+using Meatcorps.Engine.LifeCycle.Data;
 using Meatcorps.Engine.RayLib.R3d.Data;
 using Meatcorps.Engine.RayLib.R3d.Interfaces;
 using Meatcorps.Engine.RayLib.Renderer;
 using R3D_cs;
+using Raylib_cs;
 
 namespace Meatcorps.Engine.RayLib.R3d.GameTasks;
 
-public class R3dGameLoop: IGameLoopTask, IConfigChangeTracker
+public class R3dGameLoop: IConfigChangeTracker
 {
-    private GameHost _host = null!;
     private R3dSettings _settings = null!;
     private RenderService _renderService = null!;
     private IUniversalConfig _config = null!;
@@ -21,64 +20,69 @@ public class R3dGameLoop: IGameLoopTask, IConfigChangeTracker
     public int Priority { get; }
     public bool Enabled { get; set; } = true;
     public bool IsInitialized { get; private set; }
-
-    public R3dGameLoop(int priority = 1)
-    {
-        Priority = priority;
-        GlobalObjectManager.ObjectManager.RegisterList<IR3dDispose>();
-    }
     
-    public void Initialize(GameHost host)
+    private LifeCycleStageHandle[] _lifeCycleStageHandles;
+
+    public R3dGameLoop(string profile)
     {
-        _host = host;
-        IsInitialized = true;
+        GlobalObjectManager.ObjectManager.RegisterList<IR3dDispose>();
         _settings = GlobalObjectManager.ObjectManager.Get<R3dSettings>()!;
         _renderService = GlobalObjectManager.ObjectManager.Get<RenderService>()!;
         _config = GlobalObjectManager.ObjectManager.Get<IUniversalConfig>()!;
         GlobalObjectManager.ObjectManager.Add<IConfigChangeTracker>(this);
+        var host = GlobalObjectManager.ObjectManager.Get<HostLifeCycleBase>()!;
+
+        _lifeCycleStageHandles =
+        [
+            host.Register(DefaultLifeCycleStages.PreInitialization, PreInitialization, 49, profile, true),
+            host.Register(DefaultLifeCycleStages.PostInitialization, PostInitialization, 49, profile, true),
+            host.Register(DefaultLifeCycleStages.BeforeUpdate, BeforeUpdate, 49, profile, true),
+            host.Register(DefaultLifeCycleStages.PreClosing, PreClosingWindow, 49, profile, true),
+        ];
     }
 
-    public void Task(GameLoopType type, float deltaTime)
+    private void PreInitialization(float obj)
     {
-        switch (type)
+        if (Enum.TryParse<AntiAliasingMode>(_config.GetOrDefault("Graphics", "AntiAliasingMode", _settings.AntiAliasingMode.Value.ToString()), out var aaMode))
+            _settings.AntiAliasingMode.Value = aaMode;
+        if (Enum.TryParse<AntiAliasingPreset>(_config.GetOrDefault("Graphics", "AntiAliasingPreset", _settings.AntiAliasingPreset.Value.ToString()), out var aaPreset))
+            _settings.AntiAliasingPreset.Value = aaPreset;
+    }
+
+    private void PostInitialization(float obj)
+    {
+        UpdateRenderSize();
+        _settings.InitializeAll();
+    }
+
+    private void BeforeUpdate(float obj)
+    {
+        UpdateRenderSize();
+        _settings.RenderBufferSize.Apply();
+    }
+
+    private void PreClosingWindow(float obj)
+    {
+        var disposables =
+            GlobalObjectManager.ObjectManager.GetList<IR3dDispose>();
+
+        if (disposables != null)
         {
-            case GameLoopType.PreRaylibInit:
-                if (Enum.TryParse<AntiAliasingMode>(_config.GetOrDefault("Graphics", "AntiAliasingMode", _settings.AntiAliasingMode.Value.ToString()), out var aaMode))
-                    _settings.AntiAliasingMode.Value = aaMode;
-                if (Enum.TryParse<AntiAliasingPreset>(_config.GetOrDefault("Graphics", "AntiAliasingPreset", _settings.AntiAliasingPreset.Value.ToString()), out var aaPreset))
-                    _settings.AntiAliasingPreset.Value = aaPreset;
-                break;
-            case GameLoopType.PostRaylibInit:
-                UpdateRenderSize();
-                _settings.InitializeAll();
-                break;
-            
-            case GameLoopType.BeforeUpdate:
-                UpdateRenderSize();
-                _settings.RenderBufferSize.Apply();
-                break;
-
-            case GameLoopType.PreClosingWindow:
-                var disposables =
-                    GlobalObjectManager.ObjectManager.GetList<IR3dDispose>();
-
-                if (disposables != null)
-                {
-                    for (var i = disposables.Count - 1; i >= 0; i--)
-                        disposables[i].DisposeR3d();
-                }
-                R3D.Close();
-                break;
+            for (var i = disposables.Count - 1; i >= 0; i--)
+                disposables[i].DisposeR3d();
         }
+        R3D.Close();
     }
 
     private void UpdateRenderSize()
     {
+        var width = Raylib.GetScreenWidth();
+        var height = Raylib.GetScreenHeight();
         switch (_settings.RenderBufferSizeMode.Value)
         {
             case RenderBufferSizeModeEnum.WindowSize:
-                if (_host.Width > 10 && _host.Height > 10)
-                    _settings.RenderBufferSize.Value = new PointInt(_host.Width, _host.Height);
+                if (width > 10 && height > 10)
+                    _settings.RenderBufferSize.Value = new PointInt(width, height);
                 break;
             case RenderBufferSizeModeEnum.RenderStrategy:
                 var primary = _renderService.PrimaryRenderTargetStrategy;

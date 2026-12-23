@@ -1,4 +1,6 @@
 using Meatcorps.Engine.Core.ObjectManager;
+using Meatcorps.Engine.LifeCycle;
+using Meatcorps.Engine.LifeCycle.Data;
 using Meatcorps.Engine.RayLib.Enums;
 using Meatcorps.Engine.RayLib.Game;
 using Meatcorps.Engine.RayLib.Interfaces;
@@ -6,24 +8,27 @@ using Meatcorps.Engine.RayLib.Renderer;
 
 namespace Meatcorps.Engine.RayLib.ImGuiTools;
 
-public class ImGuiRenderTask: IGameLoopTask
+public sealed class ImGuiRenderTask: IDisposable
 {
     private ImGuiManager _manager = null!;
     private RenderService _renderService = null!;
-    public int Priority => 51;
-    public bool Enabled { get; set; } = true;
-    public bool IsInitialized { get; private set; }
-    
-    public void Initialize(GameHost host)
+    private readonly LifeCycleStageHandle _handle;
+
+    public ImGuiRenderTask()
     {
         _manager = GlobalObjectManager.ObjectManager.Get<ImGuiManager>()!;
         _renderService = GlobalObjectManager.ObjectManager.Get<RenderService>()!;
-        IsInitialized = true;
+        _handle = GlobalObjectManager.ObjectManager.Get<HostLifeCycleBase>()!
+            .Register(DefaultLifeCycleStages.AfterUpdate, RegisterRender, 51, "default", true);
     }
 
-    public void Task(GameLoopType type, float deltaTime)
+    private void RegisterRender(float obj)
     {
-        if (type == GameLoopType.AfterUpdate && _manager.Enabled)
-            _renderService.RegisterRender(_manager);
+        _renderService.RegisterRender(_manager);
+    }
+
+    public void Dispose()
+    {
+        _handle.Dispose();
     }
 }

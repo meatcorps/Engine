@@ -63,7 +63,7 @@ SnakeSession.Load();
 Raylib.SetTraceLogLevel(TraceLogLevel.Warning);
 RaylibAssetsModule.Load(new AssetConfig());
 
-using var _ = RayLibModule.Setup()
+_ = RayLibModule.Setup()
     .SetTitle("Meatcorps Snake!")
     .SetInitialSize(1920, 1080)
     .SetFixedSizeCamera(640, 360)

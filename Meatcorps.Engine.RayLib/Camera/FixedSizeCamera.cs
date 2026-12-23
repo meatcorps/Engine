@@ -9,7 +9,6 @@ namespace Meatcorps.Engine.RayLib.Camera;
 
 public class FixedSizeCamera : ICamera, ICameraFixedWidthAndHeight
 {
-    private GameHost? _gameHost;
 
     private float _zoom;
     private Vector2 _position;
@@ -42,13 +41,8 @@ public class FixedSizeCamera : ICamera, ICameraFixedWidthAndHeight
 
     public void Update(float deltaTime, IRenderTargetStrategy renderTargetStrategy)
     {
-        if (_gameHost == null)
-            _gameHost = GlobalObjectManager.ObjectManager.Get<GameHost>();
-
-        if (_gameHost == null)
-            return;
-
-        if (TargetWidth == 0 || TargetHeight == 0 || _gameHost.Width == 0 || _gameHost.Height == 0)
+       
+        if (TargetWidth == 0 || TargetHeight == 0 || Raylib.GetScreenWidth() == 0 ||  Raylib.GetScreenHeight()== 0)
             return;
 
         var floorTarget = false;

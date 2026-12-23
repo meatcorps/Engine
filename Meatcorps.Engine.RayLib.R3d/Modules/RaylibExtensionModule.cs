@@ -2,6 +2,7 @@ using Meatcorps.Engine.Core.Data;
 using Meatcorps.Engine.Core.Interfaces.Config;
 using Meatcorps.Engine.Core.ObjectManager;
 using Meatcorps.Engine.Core.Settings;
+using Meatcorps.Engine.LifeCycle.Interfaces;
 using Meatcorps.Engine.RayLib.Interfaces;
 using Meatcorps.Engine.RayLib.Modules;
 using Meatcorps.Engine.RayLib.R3d.Camera;
@@ -21,9 +22,9 @@ public static class RaylibExtensionModule
 
     public static RayLibModule Enable3D(this RayLibModule module, R3dSettings? settings = null)
     {
-        GlobalObjectManager.ObjectManager.RegisterList<IGameLoopTask>();
+        GlobalObjectManager.ObjectManager.RegisterList<IAfterInitialize>();
         GlobalObjectManager.ObjectManager.Register(settings ?? new R3dSettings());
-        GlobalObjectManager.ObjectManager.Add<IGameLoopTask>(new R3dGameLoop());
+        GlobalObjectManager.ObjectManager.Register(new R3dGameLoop("default"));
         GlobalObjectManager.ObjectManager.RegisterList<IR3dDispose>();
         _customSettings = settings != null;
         _initialized = true;

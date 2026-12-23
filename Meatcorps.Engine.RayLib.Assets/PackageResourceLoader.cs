@@ -2,6 +2,7 @@
 using System.Text;
 using Meatcorps.Engine.Assets.Manager;
 using Meatcorps.Engine.Core.ObjectManager;
+using Meatcorps.Engine.Jobs;
 using Meatcorps.Engine.RayLib.Interfaces;
 using Meatcorps.Engine.RayLib.Resources;
 using Raylib_cs;
@@ -11,7 +12,7 @@ namespace Meatcorps.Engine.RayLib.Assets;
 public class PackageResourceLoader: IRaylibResource
 {
     private readonly AssetPackageManager _packageManager;
-    private ResourceManager _resourceManager = null!;
+    private Dispatcher _dispatcher = null!;
     private bool _isResourceManagerLoaded;
     
     public PackageResourceLoader(AssetPackageManager packageManager)
@@ -27,7 +28,7 @@ public class PackageResourceLoader: IRaylibResource
 
         _isResourceManagerLoaded = true;
         
-        _resourceManager = GlobalObjectManager.ObjectManager.Get<ResourceManager>()!;
+        _dispatcher = GlobalObjectManager.ObjectManager.Get<Dispatcher>()!;
     }
     
     public bool Exists(string path)
@@ -69,7 +70,7 @@ public class PackageResourceLoader: IRaylibResource
         LoadResourceManager();
         var byteData = LoadBytes(path);
         Image image = default;
-        await _resourceManager.AddTaskToMainThread(() => image = Raylib.LoadImageFromMemory(Path.GetExtension(path), byteData));
+        await _dispatcher.AddTaskToMainThread(() => image = Raylib.LoadImageFromMemory(Path.GetExtension(path), byteData));
         return image;
     }
 
@@ -78,7 +79,7 @@ public class PackageResourceLoader: IRaylibResource
         LoadResourceManager();
         var image = await LoadImage(path);
         Texture2D texture2D = default;
-        await _resourceManager.AddTaskToMainThread(() =>
+        await _dispatcher.AddTaskToMainThread(() =>
         {
             texture2D = Raylib.LoadTextureFromImage(image);
             Raylib.UnloadImage(image);
@@ -91,7 +92,7 @@ public class PackageResourceLoader: IRaylibResource
         LoadResourceManager();
         var byteData = LoadBytes(fileName);
         Font font = default;
-        await _resourceManager.AddTaskToMainThread(() => font = Raylib.LoadFontFromMemory(Path.GetExtension(fileName),  byteData, fontSize, codepoints, codepointCount));
+        await _dispatcher.AddTaskToMainThread(() => font = Raylib.LoadFontFromMemory(Path.GetExtension(fileName),  byteData, fontSize, codepoints, codepointCount));
         return font; 
     }
 
@@ -100,7 +101,7 @@ public class PackageResourceLoader: IRaylibResource
         LoadResourceManager();
         var byteData = LoadBytes(path);
         Wave wave = default;
-        await _resourceManager.AddTaskToMainThread(() => wave = Raylib.LoadWaveFromMemory(Path.GetExtension(path), byteData));
+        await _dispatcher.AddTaskToMainThread(() => wave = Raylib.LoadWaveFromMemory(Path.GetExtension(path), byteData));
         return wave;
     }
 
@@ -110,7 +111,7 @@ public class PackageResourceLoader: IRaylibResource
         var wave = await LoadWave(path);
         Sound sound = default;
         
-        await _resourceManager.AddTaskToMainThread(() =>
+        await _dispatcher.AddTaskToMainThread(() =>
         {
             sound = Raylib.LoadSoundFromWave(wave);
             Raylib.UnloadWave(wave);
@@ -126,7 +127,7 @@ public class PackageResourceLoader: IRaylibResource
         GCHandle.Alloc(byteData, GCHandleType.Pinned);
         
         Music music = default;
-        await _resourceManager.AddTaskToMainThread(() =>
+        await _dispatcher.AddTaskToMainThread(() =>
         {
             music = Raylib.LoadMusicStreamFromMemory(Path.GetExtension(path), byteData);
         });
@@ -158,7 +159,7 @@ public class PackageResourceLoader: IRaylibResource
         }
 
         Shader shader = default; 
-        await _resourceManager.AddTaskToMainThread(() =>
+        await _dispatcher.AddTaskToMainThread(() =>
         {
             shader = Raylib.LoadShaderFromMemory(vertexData, fragmentData);
         });

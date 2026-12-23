@@ -4,6 +4,7 @@ using Meatcorps.Engine.Core.Extensions;
 using Meatcorps.Engine.Core.Interfaces.Services;
 using Meatcorps.Engine.Core.ObjectManager;
 using Meatcorps.Engine.Core.Utilities;
+using Meatcorps.Engine.Jobs;
 using Meatcorps.Engine.RayLib.Abstractions;
 using Meatcorps.Engine.RayLib.Enums;
 using Meatcorps.Engine.Raylib.Examples.Enums;
@@ -48,7 +49,7 @@ public class GuiTest : BaseGameObject
             FontScaleSize = 1
         };
         
-        _uiSettings.Load();
+        _uiSettings.LoadDispatch(new Dispatcher());
         _gui = AddComponent(new GuiServiceComponent(Scene.SceneObjectManager));
 
         //Scene.AddGameObject(new GameSettingsGameObject<GameInput>(_uiSettings, ["16:9"]));

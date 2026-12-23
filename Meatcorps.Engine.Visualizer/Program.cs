@@ -21,7 +21,7 @@ GlobalObjectManager.ObjectManager.Register<IUniversalConfig>(settings);
 
 ImGuiModule.Setup();
 
-using var _ = RayLibModule.Setup()
+_ = RayLibModule.Setup()
     .SetTitle("Visualizer")
     .SetInitialSize(1920, 1080)
     .SetFps(120)

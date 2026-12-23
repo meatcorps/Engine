@@ -4,6 +4,7 @@ using Meatcorps.Engine.Core.Interfaces.Services;
 using Meatcorps.Engine.Core.ObjectManager;
 using Meatcorps.Engine.Core.Utilities;
 using Meatcorps.Engine.Hardware.ArduinoController.ArduinoController;
+using Meatcorps.Engine.Jobs;
 using Meatcorps.Engine.RayLib.Abstractions;
 using Meatcorps.Engine.RayLib.Audio;
 using Meatcorps.Engine.RayLib.Enums;
@@ -81,7 +82,7 @@ public class IntroScene : BaseScene
                 guiSettings)
             {
                 _guiSettings = guiSettings;
-                _guiSettings.Load();
+                _guiSettings.LoadDispatch(GlobalObjectManager.ObjectManager.Get<Dispatcher>()!);
                 var menu = AddGameObject(new MainMenuGameObject<GameInput>(_guiSettings));
                 menu.Layer = 10;
                 menu.AddMenuAction("Start Game", () => TotalPlayersReady = 1);

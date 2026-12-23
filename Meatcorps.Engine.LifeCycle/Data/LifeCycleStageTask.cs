@@ -5,6 +5,7 @@ public record LifeCycleStageTask
     public Action<float> Task { get; init; }
     public int Priority { get; init; }
     public bool Enabled { get; set; }
+    public string Profile { get; init; }
 }
 
 public class LifeCycleStageTaskCollection
@@ -13,10 +14,11 @@ public class LifeCycleStageTaskCollection
     private Queue<LifeCycleStageTask> _toAdd = new();
     private Queue<LifeCycleStageTask> _toRemove = new();
     private bool _reOrderNeeded = false;
-    
-    public LifeCycleStageTask Add(Action<float> item, int priority, bool enabled = true)
+    public string Profile { get; set; } = "default";
+
+    public LifeCycleStageTask Add(Action<float> item, int priority, string profile, bool enabled = true)
     {
-        var task = new LifeCycleStageTask { Task = item, Priority = priority, Enabled = enabled };
+        var task = new LifeCycleStageTask { Task = item, Priority = priority, Enabled = enabled, Profile = profile };
         _toAdd.Enqueue(task);
         _reOrderNeeded = true;
         return task;
@@ -51,7 +53,7 @@ public class LifeCycleStageTaskCollection
     
     public void Remove(LifeCycleStageTask item)
     {
-        _tasks.Remove(item);
+        _toRemove.Enqueue(item);
     }
 
     private void MutateCheck()
@@ -74,7 +76,7 @@ public class LifeCycleStageTaskCollection
 
         foreach (var lifeCycleStageTask in _tasks)
         {
-            if (lifeCycleStageTask.Enabled)
+            if (lifeCycleStageTask.Enabled && (lifeCycleStageTask.Profile == Profile || lifeCycleStageTask.Profile == "*"))
                 lifeCycleStageTask.Task(deltaTime);
         }
     }
@@ -86,7 +88,7 @@ public class LifeCycleStageTaskCollection
         for (var i = _tasks.Count - 1; i >= 0; i--)
         {
             var lifeCycleStageTask = _tasks[i];
-            if (lifeCycleStageTask.Enabled)
+            if (lifeCycleStageTask.Enabled && (lifeCycleStageTask.Profile == Profile || lifeCycleStageTask.Profile == "*"))
                 lifeCycleStageTask.Task(deltaTime);
         }
     }

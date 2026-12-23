@@ -10,8 +10,8 @@ public interface IHostConfig
     public bool Fullscreen { get; set; }
     public int MonitorIndex { get; set; }
     public bool Borderless { get; set; }
-    public bool BorderlessX { get; set; }
-    public bool BorderlessY { get; set; }
+    public int BorderlessX { get; set; }
+    public int BorderlessY { get; set; }
     public bool VSync { get; set; }
     public int FrameRate { get; set; }
 }
@@ -51,13 +51,13 @@ public class HostConfigFromFile: IHostConfig
         set => _config.Set(GROUP_NAME, nameof(Borderless), value);
     }
 
-    public bool BorderlessX
+    public int BorderlessX
     {
         get => _config.GetOrDefault(GROUP_NAME, nameof(BorderlessX), _defaultConfig.BorderlessX); 
         set => _config.Set(GROUP_NAME, nameof(BorderlessX), value);
     }
 
-    public bool BorderlessY
+    public int BorderlessY
     {
         get => _config.GetOrDefault(GROUP_NAME, nameof(BorderlessY), _defaultConfig.BorderlessY); 
         set => _config.Set(GROUP_NAME, nameof(BorderlessY), value);
@@ -89,8 +89,8 @@ public record HostConfig: IHostConfig
     public bool Fullscreen { get; set; } = false;
     public int MonitorIndex { get; set; } = -1;
     public bool Borderless { get; set; } = false;
-    public bool BorderlessX { get; set; } = false;
-    public bool BorderlessY { get; set; } = false;
+    public int BorderlessX { get; set; } = -1;
+    public int BorderlessY { get; set; } = -1;
     public bool VSync { get; set; } = true;
     public int FrameRate { get; set; } = 60;
 }

@@ -20,8 +20,4 @@ public class FallBackCamera : ICamera
     public void Update(float deltaTime, IRenderTargetStrategy renderTargetStrategy)
     {
     }
-
-    public void SetGameHost(GameHost gameHost)
-    {
-    }
 }

@@ -27,7 +27,7 @@ ImGuiModule.Setup()
     .RegisterDefaultFont()
     .RegisterFont(DefaultFont.Default, 16);
 
-using var _ = RayLibModule.Setup()
+_ = RayLibModule.Setup()
     .SetTitle("Controller Test")
     .SetFps(120)
     .SetInitialSize(1920, 1080)

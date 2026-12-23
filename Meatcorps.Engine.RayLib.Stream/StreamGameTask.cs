@@ -1,13 +1,12 @@
 using Meatcorps.Engine.Core.ObjectManager;
 using Meatcorps.Engine.Core.Utilities;
-using Meatcorps.Engine.RayLib.Enums;
-using Meatcorps.Engine.RayLib.Game;
-using Meatcorps.Engine.RayLib.Interfaces;
+using Meatcorps.Engine.LifeCycle;
+using Meatcorps.Engine.LifeCycle.Data;
 using Meatcorps.Engine.RayLib.Renderer;
 
 namespace Meatcorps.Engine.RayLib.Stream;
 
-public class StreamGameTask: IGameLoopTask
+public class StreamGameTask: IDisposable
 {
     private readonly bool _autoStart;
     private readonly bool _captureEndResult;
@@ -25,59 +24,75 @@ public class StreamGameTask: IGameLoopTask
     public VideoStream? Stream { get; private set; } = null;
     public MixedAudioCapture? AudioCapture  { get; private set; } = null;
 
-    public StreamGameTask(int priority = 20, bool autoStart = true, bool captureEndResult = true, string tag = "default")
+    private LifeCycleStageHandle[] _handles;
+    
+    public StreamGameTask(string profile, int priority = 20, bool autoStart = true, bool captureEndResult = true, string tag = "default")
     {
         _autoStart = autoStart;
         _captureEndResult = captureEndResult;
         _tag = tag;
         Priority = priority;
-        GlobalObjectManager.ObjectManager.RegisterList<IGameLoopTask>();
-        GlobalObjectManager.ObjectManager.Add<IGameLoopTask>(this);
         GlobalObjectManager.ObjectManager.Register(this, tag);
-    }
-
-    public void Initialize(GameHost host)
-    {
-        IsInitialized = true;
         _settings = GlobalObjectManager.ObjectManager.Get<VideoStreamOptions>(_tag)!;
         _renderService = GlobalObjectManager.ObjectManager.Get<RenderService>()!;
+
+        var host = GlobalObjectManager.ObjectManager.Get<HostLifeCycleBase>()!;
+
+        _handles =
+        [
+            host.Register(DefaultLifeCycleStages.PostInitialization, PostInitialization, priority, profile, true),
+            host.Register(DefaultLifeCycleStages.Update, Update, priority, profile, true),
+            host.Register(DefaultLifeCycleStages.PostRender, PostRender, priority, profile, true),
+            host.Register(DefaultLifeCycleStages.PreClosing, PreClosing, priority, profile, true),
+            host.Register(DefaultLifeCycleStages.AfterClosing, AfterClosing, priority, profile, true),
+        ];
     }
 
-    public void Task(GameLoopType type, float deltaTime)
+    private void PostInitialization(float obj)
     {
-        if (type == GameLoopType.PostRaylibInit)
-        {
-            Stream = new VideoStream(_settings);
+        Stream = new VideoStream(_settings);
             
-            if (_autoStart)
-                Stream?.Start();
-            if (_settings.AudioEnabled && Stream != null)
-                AudioCapture = new MixedAudioCapture(Stream);
+        if (_autoStart)
+            Stream?.Start();
+        if (_settings.AudioEnabled && Stream != null)
+            AudioCapture = new MixedAudioCapture(Stream);
 
-            _timestep = new FixedTimer(1000f / _settings.Fps);
-        }
+        _timestep = new FixedTimer(1000f / _settings.Fps);
+    }
 
-        if (type == GameLoopType.Update)
+    private void Update(float obj)
+    {
+        _timestep.Update(obj);
+        if (!_streamFrame)
+            _streamFrame = _timestep.Output;
+    }
+
+    private void PostRender(float obj)
+    {
+        if (!_captureEndResult || !_streamFrame || Stream == null || !Stream.IsStarted) 
+            return;
+        
+        Stream.Update(_renderService.FinalResult.Id, true);
+        _streamFrame = false;
+    }
+
+    private void PreClosing(float obj)
+    {
+        Stream?.Stop();
+    }
+
+    private void AfterClosing(float obj)
+    {
+        AudioCapture?.Dispose();
+        AudioCapture = null;
+        Stream?.Dispose();
+    }
+
+    public void Dispose()
+    {
+        foreach (var handle in _handles)
         {
-            _timestep.Update(deltaTime);
-            if (!_streamFrame)
-                _streamFrame = _timestep.Output;
-        }
-
-        if (type == GameLoopType.PostRender && _captureEndResult && _streamFrame && Stream != null && Stream.IsStarted)
-        {
-            Stream.Update(_renderService.FinalResult.Id, true);
-            _streamFrame = false;
-        }
-
-        if (type == GameLoopType.PreClosingWindow) 
-            Stream?.Stop();
-
-        if (type == GameLoopType.AfterClosingWindow)
-        {
-            AudioCapture?.Dispose();
-            AudioCapture = null;
-            Stream?.Dispose();
+            handle.Dispose();
         }
     }
 }

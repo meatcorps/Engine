@@ -50,7 +50,7 @@ public class ArcadeVisualDebugger : BaseGameObject, IBackgroundService
         _isInitilized = true;
         SetScene(new EmptyScene());
         _game = GlobalObjectManager.ObjectManager.Get<ArcadeGame>()!;
-        _renderService = GlobalObjectManager.ObjectManager.Get<GameHost>()!.RenderService;
+        _renderService = GlobalObjectManager.ObjectManager.Get<RenderService>()!;
         _pointsMutator = GlobalObjectManager.ObjectManager.Get<IArcadePointsMutator>()!;
         _playerCheckin = GlobalObjectManager.ObjectManager.Get<IPlayerCheckin>()!;
         if (_playerCheckin is FallbackArcadeSystem fallback)

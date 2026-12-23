@@ -2,6 +2,7 @@ using System.Numerics;
 using System.Runtime.InteropServices;
 using Meatcorps.Engine.Core.Data;
 using Meatcorps.Engine.Core.ObjectManager;
+using Meatcorps.Engine.Jobs;
 using Meatcorps.Engine.RayLib.Interfaces;
 using Raylib_cs;
 
@@ -27,20 +28,14 @@ public abstract class BasePostProcessor : IPostProcessor, IDisposable
 
     private bool _isDisposed;
     private bool _shaderLocationsLoaded;
-
-    public int TotalResources { get; protected set; } = 1;
-    public int ResourcesLoaded { get; protected set; }
-
-    public async Task Load()
+    
+    public void LoadDispatch(Dispatcher dispatcher)
     {
-        if (_isLoaded)
-            return;
-
-        _isLoaded = true;
-
-        _shader = await DoLoad(); 
-        ResourcesLoaded++;
-        await OnLoad();
+        dispatcher.DispatchTask(async () =>
+        {
+            _shader = await DoLoad(); 
+            await OnLoad();
+        }, () => _isLoaded = true);
     }
     
     protected virtual Task<Shader> DoLoad()
@@ -294,4 +289,6 @@ public abstract class BasePostProcessor : IPostProcessor, IDisposable
 
     [DllImport(RaylibLib, CallingConvention = CallingConvention.Cdecl)]
     private static extern unsafe void GetShaderValue(Shader shader, int locIndex, void* value, int uniformType);
+
+    
 }
