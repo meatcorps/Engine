@@ -34,22 +34,22 @@ public class StreamGameTask: IDisposable
         Priority = priority;
         GlobalObjectManager.ObjectManager.Register(this, tag);
         _settings = GlobalObjectManager.ObjectManager.Get<VideoStreamOptions>(_tag)!;
-        _renderService = GlobalObjectManager.ObjectManager.Get<RenderService>()!;
 
         var host = GlobalObjectManager.ObjectManager.Get<HostLifeCycleBase>()!;
 
         _handles =
         [
-            host.Register(DefaultLifeCycleStages.PostInitialization, PostInitialization, priority, profile, true),
+            host.Register(DefaultLifeCycleStages.PostInitialization, PostInitialization, priority, "*", true),
             host.Register(DefaultLifeCycleStages.Update, Update, priority, profile, true),
             host.Register(DefaultLifeCycleStages.PostRender, PostRender, priority, profile, true),
-            host.Register(DefaultLifeCycleStages.PreClosing, PreClosing, priority, profile, true),
-            host.Register(DefaultLifeCycleStages.AfterClosing, AfterClosing, priority, profile, true),
+            host.Register(DefaultLifeCycleStages.PreClosing, PreClosing, priority, "*", true),
+            host.Register(DefaultLifeCycleStages.AfterClosing, AfterClosing, priority, "*", true),
         ];
     }
 
     private void PostInitialization(float obj)
     {
+        _renderService = GlobalObjectManager.ObjectManager.Get<RenderService>()!;
         Stream = new VideoStream(_settings);
             
         if (_autoStart)

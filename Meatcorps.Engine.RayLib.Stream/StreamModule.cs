@@ -15,7 +15,7 @@ public static class StreamModule
             throw new ArgumentException($"Cannot register stream! the tag '{tag}' already exist");
         
         GlobalObjectManager.ObjectManager.Register(streamOptions, tag);
-        GlobalObjectManager.ObjectManager.Register(new StreamGameTask(tag, 20, autoStart, captureEndResult, tag));
+        _ = new StreamGameTask(tag, 20, autoStart, captureEndResult, tag);
         return module;
     }
 

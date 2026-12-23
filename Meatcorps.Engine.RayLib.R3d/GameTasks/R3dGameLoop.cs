@@ -27,22 +27,22 @@ public class R3dGameLoop: IConfigChangeTracker
     {
         GlobalObjectManager.ObjectManager.RegisterList<IR3dDispose>();
         _settings = GlobalObjectManager.ObjectManager.Get<R3dSettings>()!;
-        _renderService = GlobalObjectManager.ObjectManager.Get<RenderService>()!;
         _config = GlobalObjectManager.ObjectManager.Get<IUniversalConfig>()!;
         GlobalObjectManager.ObjectManager.Add<IConfigChangeTracker>(this);
         var host = GlobalObjectManager.ObjectManager.Get<HostLifeCycleBase>()!;
 
         _lifeCycleStageHandles =
         [
-            host.Register(DefaultLifeCycleStages.PreInitialization, PreInitialization, 49, profile, true),
-            host.Register(DefaultLifeCycleStages.PostInitialization, PostInitialization, 49, profile, true),
-            host.Register(DefaultLifeCycleStages.BeforeUpdate, BeforeUpdate, 49, profile, true),
-            host.Register(DefaultLifeCycleStages.PreClosing, PreClosingWindow, 49, profile, true),
+            host.Register(DefaultLifeCycleStages.PreInitialization, PreInitialization, 49, "*", true),
+            host.Register(DefaultLifeCycleStages.PostInitialization, PostInitialization, 49, "*", true),
+            host.Register(DefaultLifeCycleStages.BeforeUpdate, BeforeUpdate, 49, "*", true),
+            host.Register(DefaultLifeCycleStages.PreClosing, PreClosingWindow, 49, "*", true),
         ];
     }
 
     private void PreInitialization(float obj)
     {
+        _renderService = GlobalObjectManager.ObjectManager.Get<RenderService>()!;
         if (Enum.TryParse<AntiAliasingMode>(_config.GetOrDefault("Graphics", "AntiAliasingMode", _settings.AntiAliasingMode.Value.ToString()), out var aaMode))
             _settings.AntiAliasingMode.Value = aaMode;
         if (Enum.TryParse<AntiAliasingPreset>(_config.GetOrDefault("Graphics", "AntiAliasingPreset", _settings.AntiAliasingPreset.Value.ToString()), out var aaPreset))

@@ -29,7 +29,6 @@ public class RaylibLifeCycleHost: HostLifeCycleBase
         base.Start();
         _timeService = (TimeService)GlobalObjectManager.ObjectManager.Get<ITimeService>()!;
         
-        
         UpdateLoopTime = new FrameTimer();
         RenderLoopTime = new FrameTimer();
         
