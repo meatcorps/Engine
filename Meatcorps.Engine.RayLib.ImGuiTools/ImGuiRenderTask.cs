@@ -12,14 +12,22 @@ public sealed class ImGuiRenderTask: IDisposable
 {
     private ImGuiManager _manager = null!;
     private RenderService _renderService = null!;
-    private readonly LifeCycleStageHandle _handle;
+    private readonly LifeCycleStageHandle _handleLoad;
+    private readonly LifeCycleStageHandle _handleRender;
 
     public ImGuiRenderTask()
     {
         _manager = GlobalObjectManager.ObjectManager.Get<ImGuiManager>()!;
-        _renderService = GlobalObjectManager.ObjectManager.Get<RenderService>()!;
-        _handle = GlobalObjectManager.ObjectManager.Get<HostLifeCycleBase>()!
+        
+        _handleLoad = GlobalObjectManager.ObjectManager.Get<HostLifeCycleBase>()!
+            .Register(DefaultLifeCycleStages.PostInitialization, LoadRenderer, 50, "*", true);
+        _handleRender = GlobalObjectManager.ObjectManager.Get<HostLifeCycleBase>()!
             .Register(DefaultLifeCycleStages.AfterUpdate, RegisterRender, 51, "default", true);
+    }
+
+    private void LoadRenderer(float obj)
+    {
+        _renderService = GlobalObjectManager.ObjectManager.Get<RenderService>()!;
     }
 
     private void RegisterRender(float obj)
@@ -29,6 +37,7 @@ public sealed class ImGuiRenderTask: IDisposable
 
     public void Dispose()
     {
-        _handle.Dispose();
+        _handleLoad.Dispose();
+        _handleRender.Dispose();
     }
 }

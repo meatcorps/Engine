@@ -92,7 +92,6 @@ public class IntroScene : BaseScene
 
     protected override void OnUpdate(float deltaTime)
     {
-
         _guiSettings?.Update(deltaTime);
 
         if (GetGameObject<MainMenuGameObject<GameInput>>() != null)

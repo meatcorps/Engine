@@ -125,7 +125,10 @@ public abstract class BaseScene : IDisposable
     /// <summary>Returns the first game object of type <typeparamref name="T"/> in this scene, or <c>null</c> if not found.</summary>
     public T? GetGameObject<T>() where T : BaseGameObject
     {
-        return SceneObjectManager.GetList<BaseGameObject>()!.FirstOrDefault(x => x is T) as T;
+        var list = SceneObjectManager.GetList<BaseGameObject>()!;
+        if (list == null)
+            return null;
+        return list.FirstOrDefault(x => x is T) as T;
     }
 
     /// <summary>Returns all game objects of type <typeparamref name="T"/> currently in this scene.</summary>

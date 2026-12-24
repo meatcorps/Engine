@@ -174,6 +174,7 @@ public class RaylibLifeCycleHost: HostLifeCycleBase
         SetWindowSize(width, height);
         SetBorderlessWindow(Config.Borderless);
         SetFullscreen(Config.Fullscreen);
+        SetFps(Config.FrameRate);
 
         base.ConfigChanged(group, key, value);
     }

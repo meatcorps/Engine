@@ -19,10 +19,12 @@ var settings = new BasicConfig();
 
 GlobalObjectManager.ObjectManager.Register<IUniversalConfig>(settings);
 
+
+var raylibModule = RayLibModule.Setup();
+
 ImGuiModule.Setup();
 
-_ = RayLibModule.Setup()
-    .SetTitle("Visualizer")
+raylibModule.SetTitle("Visualizer")
     .SetInitialSize(1920, 1080)
     .SetFps(120)
     .SetFixedSizeCamera(960, 540)

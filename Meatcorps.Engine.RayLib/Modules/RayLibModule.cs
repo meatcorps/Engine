@@ -40,7 +40,7 @@ public class RayLibModule
         GlobalObjectManager.ObjectManager.Register(new Dispatcher());
         _config = GlobalObjectManager.ObjectManager.Get<IUniversalConfig>() ?? new FallbackConfig();
         GlobalObjectManager.ObjectManager.Register<ITimeService>(new TimeService(new RaylibTimeProvider()));
-        var host = new RaylibLifeCycleHost(_title, _exitKey, _hostConfig);
+        var host = new RaylibLifeCycleHost(_title, _exitKey, new HostConfigFromFile(_hostConfig));
         GlobalObjectManager.ObjectManager.Register(new DispatcherHostLifeCycleMonitor("loading"));
         GlobalObjectManager.ObjectManager.Register(new PrimaryLifeCycleTaskWatcher());
         GlobalObjectManager.ObjectManager.Register(host);

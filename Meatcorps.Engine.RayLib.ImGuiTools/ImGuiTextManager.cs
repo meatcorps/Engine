@@ -15,13 +15,6 @@ public class ImGuiTextManager<T>: IAfterInitialize, IDisposable where T : Enum
     private static Dictionary<(T, int), ImFontPtr> _loadedFontsPtr = new ();
     private static UseFontDisposable _useFontDisposableDisposable = new();
     private static bool _disposed;
-    
-    public Task Load()
-    {
-        
-        
-        return Task.CompletedTask;
-    }
 
     public void LoadDispatch(Dispatcher dispatcher)
     {

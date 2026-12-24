@@ -23,12 +23,14 @@ GameFallbackInput.Load();
 
 GlobalObjectManager.ObjectManager.Register<IUniversalConfig>(settings);
 
+
+var raylibModule = RayLibModule.Setup();
+
 ImGuiModule.Setup()
     .RegisterDefaultFont()
     .RegisterFont(DefaultFont.Default, 16);
 
-_ = RayLibModule.Setup()
-    .SetTitle("Controller Test")
+raylibModule.SetTitle("Controller Test")
     .SetFps(120)
     .SetInitialSize(1920, 1080)
     .SetFixedSizeCamera(640, 360)
