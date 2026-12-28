@@ -63,6 +63,11 @@ public sealed class MusicManager<TTrack> : IBackgroundService, IMasterVolume, IC
         return handle;
     }
 
+    public void Initialize()
+    {
+        
+    }
+
     public void PreUpdate(float deltaTime)
     {
     }

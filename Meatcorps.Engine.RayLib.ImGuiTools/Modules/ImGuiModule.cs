@@ -1,5 +1,6 @@
 using Meatcorps.Engine.Core.Interfaces.Services;
 using Meatcorps.Engine.Core.ObjectManager;
+using Meatcorps.Engine.LifeCycle.Interfaces;
 using Meatcorps.Engine.RayLib.ImGuiTools.Controllers;
 using Meatcorps.Engine.RayLib.ImGuiTools.Interfaces;
 using Meatcorps.Engine.RayLib.Interfaces;
@@ -17,13 +18,12 @@ public class ImGuiModule
     {
         if (!_setupCalled)
         {
-            GlobalObjectManager.ObjectManager.RegisterList<IGameLoopTask>();
-            GlobalObjectManager.ObjectManager.RegisterList<IResourceLoadOnInit>();
+            GlobalObjectManager.ObjectManager.RegisterList<IAfterInitialize>();
             GlobalObjectManager.ObjectManager.RegisterList<IImGuiInitializeModule>();
             GlobalObjectManager.ObjectManager.RegisterOnce(new ImGuiManager(targetRenderTarget, darkMode, sceneLayer,
                 layer));
             GlobalObjectManager.ObjectManager.Add<IBackgroundService>(GlobalObjectManager.ObjectManager.Get<ImGuiManager>()!);
-            GlobalObjectManager.ObjectManager.Add<IGameLoopTask>(new ImGuiRenderTask());
+            GlobalObjectManager.ObjectManager.Register(new ImGuiRenderTask());
             _setupCalled = true;
         }
 
@@ -51,7 +51,7 @@ public class ImGuiModule
         {
             instance = new ImGuiTextManager<T>();
             GlobalObjectManager.ObjectManager.RegisterOnce(instance);
-            GlobalObjectManager.ObjectManager.Add<IResourceLoadOnInit>(instance);
+            GlobalObjectManager.ObjectManager.Add<IAfterInitialize>(instance);
         }
         
         RegisterInitModule(new ImGuiGenericInitialize(io =>

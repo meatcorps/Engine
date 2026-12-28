@@ -4,12 +4,14 @@ using Meatcorps.Engine.Core.Interfaces.Config;
 using Meatcorps.Engine.Core.Interfaces.Services;
 using Meatcorps.Engine.Core.ObjectManager;
 using Meatcorps.Engine.Core.Storage.Data;
+using Meatcorps.Engine.Jobs;
+using Meatcorps.Engine.LifeCycle.Interfaces;
 using Meatcorps.Engine.RayLib.Audio;
 using Meatcorps.Engine.RayLib.Interfaces;
 
 namespace Meatcorps.Engine.RayLib.Resources;
 
-public class SoundFxResource<T> : IResourceLoadOnInit, IAudioInitNeeded where T : struct, Enum
+public class SoundFxResource<T> : IAfterInitialize, IAudioInitNeeded where T : struct, Enum
 {
     private readonly ConcurrentBag<string> _done = new();
     private readonly int _poolSize;
@@ -30,7 +32,7 @@ public class SoundFxResource<T> : IResourceLoadOnInit, IAudioInitNeeded where T 
     public int TotalResources { get; private set; }
     public int ResourcesLoaded => _done.Count;
 
-    public async Task Load()
+    public void LoadDispatch(Dispatcher dispatcher)
     {
         var resource = GlobalObjectManager.ObjectManager.Get<IRaylibResource>()!;
         var nonExisting = new List<string>();
@@ -39,31 +41,37 @@ public class SoundFxResource<T> : IResourceLoadOnInit, IAudioInitNeeded where T 
         
         foreach (var sound in _sound)
             if (resource.Exists(sound.Value))
-                tasks.Add(Task.Run(() => manager.Load(sound.Key, sound.Value, () => _done.Add(sound.Value))));
+                tasks.Add(dispatcher.DispatchTaskAsync(() => manager.Load(sound.Key, sound.Value, () => _done.Add(sound.Value)), () => { }));
             else
             {
-                tasks.Add(Task.Run(() => manager.Load(sound.Key, Path.Combine("Assets", "PlaceHolders", "sound.wav"), () => _done.Add(sound.Value))));
+                tasks.Add(dispatcher.DispatchTaskAsync(() => manager.Load(sound.Key, Path.Combine("Assets", "PlaceHolders", "sound.wav"), () => _done.Add(sound.Value)),
+                    () => { }));
                 nonExisting.Add($"{sound.Key} -> {sound.Value} does not map to a file.");
             }
 
-        await Task.WhenAll(tasks);
-        
-        foreach (var e in Enum.GetValues<T>())
-            if (!_sound.ContainsKey(e))
-                nonExisting.Add($"{e} is not mapped!");
-
-        if (nonExisting.Any())
+        _ = Task.Run(async () =>
         {
-            Console.WriteLine("Missing sound files. Using failback " + Path.Combine("Assets", "PlaceHolders", "sound.wav") + ": \n" + string.Join("\n ", nonExisting));
-        }
+            await Task.WhenAll(tasks);
 
-        _sound.Clear();
-        GlobalObjectManager.ObjectManager.RegisterList<IMasterVolume>();
-        GlobalObjectManager.ObjectManager.Register(manager);
-        GlobalObjectManager.ObjectManager.Add<IBackgroundService>(manager);
-        GlobalObjectManager.ObjectManager.Add<IMasterVolume>(manager);
-        manager.SetMasterVolume(_masterVolume);
-        GlobalObjectManager.ObjectManager.Register(new VolumeManager());
+            foreach (var e in Enum.GetValues<T>())
+                if (!_sound.ContainsKey(e))
+                    nonExisting.Add($"{e} is not mapped!");
+
+            if (nonExisting.Any())
+            {
+                Console.WriteLine("Missing sound files. Using failback " +
+                                  Path.Combine("Assets", "PlaceHolders", "sound.wav") + ": \n" +
+                                  string.Join("\n ", nonExisting));
+            }
+
+            _sound.Clear();
+            GlobalObjectManager.ObjectManager.RegisterList<IMasterVolume>();
+            GlobalObjectManager.ObjectManager.Register(manager);
+            GlobalObjectManager.ObjectManager.Add<IBackgroundService>(manager);
+            GlobalObjectManager.ObjectManager.Add<IMasterVolume>(manager);
+            manager.SetMasterVolume(_masterVolume);
+            GlobalObjectManager.ObjectManager.Register(new VolumeManager());
+        });
     }
 
     public SoundFxResource<T> AddSound(T sound, string path)

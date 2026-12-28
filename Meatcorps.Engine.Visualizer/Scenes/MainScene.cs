@@ -34,6 +34,7 @@ public class MainScene: BaseScene
     public string MouseText { get; set; } = "";
     public bool HideUI = false;
     private TextManager<FontEnum> _font = null!;
+    private IRenderTargetStrategy _finalRenderer = null!;
     public bool ValidMove => true;
     
     public Vector2 MousePosition
@@ -58,6 +59,7 @@ public class MainScene: BaseScene
         _toolbox = AddGameObject(new Toolbox());
         _editor = this.AddImGuiUniqueTool(new Editor());
         _font = GlobalObjectManager.ObjectManager.Get<TextManager<FontEnum>>()!;
+        _finalRenderer = GlobalObjectManager.ObjectManager.Get<IRenderTargetStrategy>("FINAL")!;
         AddGameObject(new MainGameObject());
         SetupToolBox();
     }
@@ -131,7 +133,7 @@ public class MainScene: BaseScene
     {
         MouseText = "";
         MousePosition = _camera.ScreenToWorld(Raylib.GetMousePosition() /
-                              ((float)GameHost.Width / _camera.TargetWidth));
+                              ((float)_finalRenderer.RenderWidth / _camera.TargetWidth));
     }
     
     protected override void OnUpdate(float deltaTime)

@@ -114,7 +114,7 @@ public class WaitForPlayersGameObject: BaseGameObject
             if (_timeoutTimer.Output)
             {
                 _arcadeGame.State = GameState.Idle;
-                Scene.GameHost.SwitchScene(_timeOutToScene);
+                Scene.SceneManager.SwitchScene(_timeOutToScene);
                 return;
             }
 
@@ -186,7 +186,7 @@ public class WaitForPlayersGameObject: BaseGameObject
             if (_startTimer.Output)
             {
                 _arcadeGame.State = GameState.Active;
-                Scene.GameHost.SwitchScene(_jumpToScene);
+                Scene.SceneManager.SwitchScene(_jumpToScene);
             }
         }
     }

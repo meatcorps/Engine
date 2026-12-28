@@ -3,6 +3,8 @@ using ImGuiNET;
 using Meatcorps.Engine.Core.Interfaces.Services;
 using Meatcorps.Engine.Core.ObjectManager;
 using Meatcorps.Engine.Core.Profiler;
+using Meatcorps.Engine.LifeCycle;
+using Meatcorps.Engine.LifeCycle.Data;
 using Meatcorps.Engine.RayLib.Game;
 using Meatcorps.Engine.RayLib.ImGuiTools.Controllers;
 using Meatcorps.Engine.RayLib.ImGuiTools.Interfaces;
@@ -28,23 +30,52 @@ public class ImGuiManager: IBackgroundService, IRenderer, IDisposable
     private Queue<BaseImGuiTool> _imGuiRequireInitialize = new Queue<BaseImGuiTool>();
     private Queue<BaseImGuiTool> _imGuiRequireRemove = new Queue<BaseImGuiTool>();
     private float _deltaTime;
-    private GameHost _gameHost = null!;
     private bool _darkMode = true;
-    
+    private readonly LifeCycleStageHandle _handle;
+
     public ImGuiManager(string targetRenderTarget = "UI", bool darkMode = true, int sceneLayer = 1, int layer = 1)
     {
         _targetRenderTarget = targetRenderTarget;
         _darkMode = darkMode;
         Layer = layer;  
         SceneLayer = sceneLayer;
+        _handle = GlobalObjectManager.ObjectManager.Get<HostLifeCycleBase>()!
+            .Register(DefaultLifeCycleStages.PostInitialization, AfterInitialize, 60, "*", true);
     }
-    
+
+    private void AfterInitialize(float obj)
+    {
+        RenderTarget = GlobalObjectManager.ObjectManager.Get<IRenderTargetStrategy>(_targetRenderTarget);
+        _renderService = GlobalObjectManager.ObjectManager.Get<RenderService>()!;
+            
+        if (RenderTarget is BasicScreenRenderTarget)
+            UseHighDpi = true;
+            
+        rlImGui.BeginInitImGui();
+        var io = ImGui.GetIO();
+            
+        if (_darkMode)
+            ImGui.StyleColorsDark();
+        else
+            ImGui.StyleColorsLight();
+            
+        var initModules = GlobalObjectManager.ObjectManager.GetList<IImGuiInitializeModule>();
+        if (initModules is not null)
+            foreach (var module in initModules)
+                module.Initialize(io);
+                
+        rlImGui.EndInitImGui();
+        _initialized = true;
+        
+        rlImGui.GetMouseCursorPosition = GetMouseCursorPosition;
+        rlImGui.GetScreenSize = GetScreenSize;
+    }
+
     public void Register(BaseImGuiTool tool)
     {
         if (_imGuiDrawTargets.Contains(tool))
             return;
         
-        _imGuiDrawTargets.Add(tool);
         _imGuiRequireInitialize.Enqueue(tool);
     }
     
@@ -57,37 +88,19 @@ public class ImGuiManager: IBackgroundService, IRenderer, IDisposable
     {
         return new Vector2(RenderTarget!.RenderWidth, RenderTarget!.RenderHeight);
     }
+
+    public void AfterInit()
+    {
+        
+    }
     
+    public void Initialize()
+    {
+        //
+    }
+
     public void PreUpdate(float deltaTime)
     {
-        if (!_initialized)
-        {
-            RenderTarget = GlobalObjectManager.ObjectManager.Get<IRenderTargetStrategy>(_targetRenderTarget);
-            _renderService = GlobalObjectManager.ObjectManager.Get<RenderService>()!;
-            _gameHost = GlobalObjectManager.ObjectManager.Get<GameHost>()!;
-            
-            if (RenderTarget is BasicScreenRenderTarget)
-                UseHighDpi = true;
-            
-            rlImGui.BeginInitImGui();
-            var io = ImGui.GetIO();
-            
-            if (_darkMode)
-                ImGui.StyleColorsDark();
-            else
-                ImGui.StyleColorsLight();
-            
-            var initModules = GlobalObjectManager.ObjectManager.GetList<IImGuiInitializeModule>();
-            if (initModules is not null)
-                foreach (var module in initModules)
-                    module.Initialize(io);
-                
-            rlImGui.EndInitImGui();
-            _initialized = true;
-        
-            rlImGui.GetMouseCursorPosition = GetMouseCursorPosition;
-            rlImGui.GetScreenSize = GetScreenSize;
-        }
     }
 
     public void Update(float deltaTime)
@@ -108,16 +121,19 @@ public class ImGuiManager: IBackgroundService, IRenderer, IDisposable
         
         while (_imGuiRequireRemove.TryDequeue(out var gameObject)) 
             _imGuiDrawTargets.Remove(gameObject);
-        
-        while (_imGuiRequireInitialize.TryDequeue(out var gameObject)) 
+
+        while (_imGuiRequireInitialize.TryDequeue(out var gameObject))
+        {
             gameObject.Initialize();
+            _imGuiDrawTargets.Add(gameObject);
+        }
     }
     
     private Vector2 GetMouseCursorPosition()
     {
         var mouse = Raylib.GetMousePosition();
-        var scaleX = _gameHost.Width / RenderTarget!.RenderWidth;
-        var scaleY = _gameHost.Height / RenderTarget!.RenderHeight;
+        var scaleX = Raylib.GetScreenWidth() / RenderTarget!.RenderWidth;
+        var scaleY = Raylib.GetScreenHeight() / RenderTarget!.RenderHeight;
         return new Vector2(
             mouse.X / scaleX,
             mouse.Y / scaleY
@@ -168,6 +184,8 @@ public class ImGuiManager: IBackgroundService, IRenderer, IDisposable
         
         foreach (var target in _imGuiDrawTargets.ToArray())
             target.Dispose();
+        
+        _handle.Dispose();
         
         rlImGui.Shutdown();
     }

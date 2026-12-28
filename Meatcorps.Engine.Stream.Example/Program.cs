@@ -22,7 +22,7 @@ BasicConfig.Load();
 
 MeatcorpsEngineLibSettings.IsDebug = true;
 
-using var _ = RayLibModule.Setup()
+_ = RayLibModule.Setup()
     .SetTitle("Meatcorps Game Starter")
     .SetInitialSize(1920, 1080) // Turn this off when publishing the game!
     .SetupProcessingBloom(0.2f, 0.2f, 0.8f, 4f)

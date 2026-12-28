@@ -1,10 +1,12 @@
 using Meatcorps.Engine.Core.ObjectManager;
+using Meatcorps.Engine.Jobs;
+using Meatcorps.Engine.LifeCycle.Interfaces;
 using Meatcorps.Engine.RayLib.Interfaces;
 using Raylib_cs;
 
 namespace Meatcorps.Engine.RayLib.Resources;
 
-public class OneTexture : IResourceLoadOnInit, IDisposable
+public class OneTexture : IAfterInitialize, IDisposable
 {
     private readonly TextureFilter _filter;
     private readonly Action<Texture2D> _onLoaded = _ => { };
@@ -36,18 +38,15 @@ public class OneTexture : IResourceLoadOnInit, IDisposable
         _isDisposed = true;
     }
 
-    public int TotalResources => 1;
-    public int ResourcesLoaded { get; private set; }
-
-    public async Task Load()
+    public void LoadDispatch(Dispatcher dispatcher)
     {
-        Texture = await GlobalObjectManager.ObjectManager.Get<IRaylibResource>()!.LoadTexture(_path);
-        await GlobalObjectManager.ObjectManager.Get<ResourceManager>()!.AddTaskToMainThread(() =>
-        {
-            Raylib.SetTextureFilter(Texture, _filter);
-            Raylib.SetTextureWrap(Texture, _wrap);
-        });
-        ResourcesLoaded = 1;
-        _onLoaded(Texture);
+        dispatcher.DispatchTask(
+            async () => Texture = await GlobalObjectManager.ObjectManager.Get<IRaylibResource>()!.LoadTexture(_path),
+            () =>
+            {
+                Raylib.SetTextureFilter(Texture, _filter);
+                Raylib.SetTextureWrap(Texture, _wrap);
+                _onLoaded(Texture);
+            });
     }
 }

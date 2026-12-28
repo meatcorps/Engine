@@ -211,6 +211,11 @@ public class PlayerInputRouter<T> : IBackgroundService, IInputMapper<T> where T 
         return _profileIds;
     }
 
+    public void Initialize()
+    {
+        
+    }
+
     public void PreUpdate(float deltaTime)
     {
         if (!AutoAssign)

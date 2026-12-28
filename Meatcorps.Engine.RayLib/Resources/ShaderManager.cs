@@ -1,10 +1,12 @@
 using Meatcorps.Engine.Core.ObjectManager;
+using Meatcorps.Engine.Jobs;
+using Meatcorps.Engine.LifeCycle.Interfaces;
 using Meatcorps.Engine.RayLib.Interfaces;
 using Raylib_cs;
 
 namespace Meatcorps.Engine.RayLib.Resources;
 
-public sealed class ShaderManager<T> : IResourceLoadOnInit, IDisposable where T : Enum
+public sealed class ShaderManager<T> : IAfterInitialize, IDisposable where T : Enum
 {
     private readonly List<(string?, string, T)> _shaderPaths = new();
     private readonly Dictionary<T, Shader> _shaders = new();
@@ -31,6 +33,11 @@ public sealed class ShaderManager<T> : IResourceLoadOnInit, IDisposable where T 
     
     public async Task Load()
     {
+       
+    }
+
+    public void LoadDispatch(Dispatcher dispatcher)
+    {
         var resource = GlobalObjectManager.ObjectManager.Get<IRaylibResource>()!;
         if (_isLoaded)
             return;
@@ -46,21 +53,18 @@ public sealed class ShaderManager<T> : IResourceLoadOnInit, IDisposable where T 
             if (!resource.Exists(shader.Item2))
                 throw new FileNotFoundException($"Shader file FX {shader.Item2} not found");
 
-            tasks.Add(Task.Run(async () =>
+            dispatcher.DispatchTask(async () =>
             {
                 var shaderToAdd = await resource.LoadShader(shader.Item1, shader.Item2);
+                if (!Raylib.IsShaderValid(shaderToAdd))
+                    throw new Exception($"Failed to load shader {shader.Item3} VS:{shader.Item1} FX:{shader.Item2}");
 
                 lock (_addLock)
                 {
-                    if (!Raylib.IsShaderValid(shaderToAdd))
-                        throw new Exception($"Failed to load shader {shader.Item3} VS:{shader.Item1} FX:{shader.Item2}");
-
                     _shaders.Add(shader.Item3, shaderToAdd);
                 }
-            }));
+            }, () => { });
         }
-        
-        await Task.WhenAll(tasks);
     }
 
     public ShaderManager<T> AddShader(string shaderPathFs, T shader)

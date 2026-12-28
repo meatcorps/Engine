@@ -2,6 +2,8 @@ using System.Numerics;
 using Meatcorps.Engine.Core.Data;
 using Meatcorps.Engine.Core.ObjectManager;
 using Meatcorps.Engine.Core.Profiler;
+using Meatcorps.Engine.LifeCycle;
+using Meatcorps.Engine.LifeCycle.Data;
 using Meatcorps.Engine.RayLib.Interfaces;
 using Raylib_cs;
 
@@ -12,7 +14,7 @@ namespace Meatcorps.Engine.RayLib.Renderer;
 /// game object layers, and background color configurations. Provides methods to set render targets, register
 /// renderable objects, and orchestrate the rendering process.
 /// </summary>
-public class RenderService
+public sealed class RenderService: IDisposable
 {
     private readonly int _gameObjectLayers;
 
@@ -20,6 +22,7 @@ public class RenderService
     private readonly List<IRenderTargetStrategyRenderer> _renderTargetStrategies;
     private readonly List<IBeforeDraw> _beforeDraws = new();
     private readonly int _sceneLayers;
+    private LifeCycleStageHandle[] _lifeCycleStageHandles;
 
     public Texture2D FinalResult => _presentationRenderTargetStrategy.Result;
 
@@ -38,7 +41,7 @@ public class RenderService
     /// <param name="gameObjectLayers">
     /// The number of game object layers available within each scene layer. Defaults to <c>16</c>.
     /// </param>
-    public RenderService(ObjectManager objectManager, int sceneLayers = 2, int gameObjectLayers = 16)
+    public RenderService(ObjectManager objectManager, int sceneLayers = 2, int gameObjectLayers = 16, string profile = "default")
     {
         _sceneLayers = sceneLayers;
         _gameObjectLayers = gameObjectLayers;
@@ -49,8 +52,27 @@ public class RenderService
                                     new BasicScreenRenderTarget().SetFullScreen();
         
         SetRenderTargets(objectManager.GetList<IRenderTargetStrategyRenderer>()!);
+
+        var lifecycleHost = GlobalObjectManager.ObjectManager.Get<HostLifeCycleBase>()!;
+        _lifeCycleStageHandles = [
+            lifecycleHost.Register(DefaultLifeCycleStages.LateUpdate, Update, 52, profile, true),
+            lifecycleHost.Register(DefaultLifeCycleStages.PreRender, PreRender, 1, "*", true),
+            lifecycleHost.Register(DefaultLifeCycleStages.Render, _ => Render(), 52, profile, true),
+            lifecycleHost.Register(DefaultLifeCycleStages.PostRender, PostRender, 1, "*", true),
+        ];
     }
-    
+
+    private void PreRender(float obj)
+    {
+        Raylib.BeginDrawing();
+        Raylib.ClearBackground(BackgroundColor);
+    }
+
+    private void PostRender(float obj)
+    {
+        Raylib.EndDrawing();
+    }
+
     public IRenderTargetStrategy PrimaryRenderTargetStrategy { get; private set; }
 
     /// <summary>
@@ -216,5 +238,17 @@ public class RenderService
         Raylib.BeginTextureMode(_renderTexture.Value);
         Raylib.ClearBackground(BackgroundColor);
         Raylib.EndTextureMode();
+    }
+
+    /// <summary>
+    /// Releases the lifecycle stage registrations associated with this render service.
+    /// </summary>
+    /// <remarks>
+    /// Disposes each registered lifecycle stage handle, removing the render service callbacks from the host lifecycle.
+    /// </remarks>
+    public void Dispose()
+    {
+        foreach (var lifeCycleStageHandle in _lifeCycleStageHandles)
+            lifeCycleStageHandle.Dispose();
     }
 }

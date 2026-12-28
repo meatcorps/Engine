@@ -132,7 +132,7 @@ public class LevelScene : BaseScene
                 }))
                 .Register(IAsciiScriptCommand () => new SimpleCommand("ENDLEVEL", void () =>
                 {
-                    GameHost.SwitchScene(new LevelScene());
+                    SceneManager.SwitchScene(new LevelScene());
                 }))
                 .Register(IAsciiScriptCommand () => new StringVariableCommand("NEXTLEVEL", void (level) =>
                 {
@@ -141,7 +141,7 @@ public class LevelScene : BaseScene
                         if (player.IsDead)
                             return;
                     }
-                    GameHost.SwitchScene(new LevelScene("Assets/" + level));
+                    SceneManager.SwitchScene(new LevelScene("Assets/" + level));
                 }))
                 .Register(IAsciiScriptCommand () => new DelayCommand("DELAYCOUNTDOWN", void (on, firstTick) =>
                 {
@@ -407,13 +407,13 @@ public class LevelScene : BaseScene
             foreach (var player in _players)
                 player.Score = player.StartScore;
             
-            GameHost.SwitchScene(new LevelScene(_levelPath));
+            SceneManager.SwitchScene(new LevelScene(_levelPath));
         }
     }
 
     private void EndGame()
     {
-        GameHost.SwitchScene(new EndScene());
+        SceneManager.SwitchScene(new EndScene());
     }
 
     protected override void OnDispose()

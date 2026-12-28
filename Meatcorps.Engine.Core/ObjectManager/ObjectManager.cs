@@ -23,6 +23,9 @@ public class ObjectManager : IDisposable
     /// <returns>The registered instance.</returns>
     public T Register<T>(T instance, string tag = "default") where T : class
     {
+        if (_registry.TryGetValue((typeof(T), tag), out var oldInstance) && oldInstance is IDisposable disposable)
+            disposable.Dispose();
+        
         var key = (typeof(T), tag);
         _registry[key] = instance;
         
@@ -42,6 +45,21 @@ public class ObjectManager : IDisposable
             return Get<T>(tag)!;
         Register(instance, tag);
         return instance;
+    }
+
+    /// <summary>
+    /// Unregisters the entry stored under type <typeparamref name="T"/> and the given tag.
+    /// Disposes the registered instance before removal when it implements <see cref="IDisposable"/>.
+    /// </summary>
+    /// <typeparam name="T">The type of the registration to remove.</typeparam>
+    /// <param name="instance">An instance used to identify the registration type.</param>
+    /// <param name="tag">Optional tag identifying the registration to remove.</param>
+    public void Unregister<T>(string tag = "default") where T : class
+    {
+        if (_registry.TryGetValue((typeof(T), tag), out var oldInstance) && oldInstance is IDisposable disposable)
+            disposable.Dispose();
+
+        _registry.Remove((typeof(T), tag));
     }
 
     /// <summary>
@@ -116,7 +134,7 @@ public class ObjectManager : IDisposable
     /// Thrown if no <see cref="List{T}"/> or <see cref="HashSet{T}"/> is registered for the given type and tag.
     /// Call <see cref="RegisterList{T}"/> or <see cref="RegisterSet{T}"/> first.
     /// </exception>
-    public void Add<T>(T instance, string tag = "default") where T : class
+    public T Add<T>(T instance, string tag = "default") where T : class
     {
         var listKey = (typeof(List<T>), tag);
         var setKey = (typeof(HashSet<T>), tag);
@@ -124,13 +142,13 @@ public class ObjectManager : IDisposable
         if (_registry.TryGetValue(listKey, out var listObj) && listObj is List<T> list)
         {
             list.Add(instance);
-            return;
+            return instance;
         }
 
         if (_registry.TryGetValue(setKey, out var setObj) && setObj is HashSet<T> set)
         {
             set.Add(instance);
-            return;
+            return instance;
         }
 
         throw new InvalidOperationException(

@@ -1,17 +1,27 @@
 using Meatcorps.Engine.Core.Data;
 using Meatcorps.Engine.Core.Interfaces.Config;
 using Meatcorps.Engine.Core.Interfaces.Resource;
+using Meatcorps.Engine.Core.Interfaces.Time;
 using Meatcorps.Engine.Core.ObjectManager;
 using Meatcorps.Engine.Core.Settings;
 using Meatcorps.Engine.Core.Storage.Services;
+using Meatcorps.Engine.Jobs;
+using Meatcorps.Engine.LifeCycle;
+using Meatcorps.Engine.LifeCycle.Config;
+using Meatcorps.Engine.LifeCycle.Interfaces;
+using Meatcorps.Engine.LifeCycle.Services;
+using Meatcorps.Engine.LifeCycle.Tools;
 using Meatcorps.Engine.RayLib.Abstractions;
+using Meatcorps.Engine.RayLib.Audio;
 using Meatcorps.Engine.RayLib.Camera;
 using Meatcorps.Engine.RayLib.Game;
-using Meatcorps.Engine.RayLib.Game.GameTasks;
+using Meatcorps.Engine.RayLib.Input;
 using Meatcorps.Engine.RayLib.Interfaces;
 using Meatcorps.Engine.RayLib.PostProcessing.Abstractions;
+using Meatcorps.Engine.RayLib.Providers;
 using Meatcorps.Engine.RayLib.Renderer;
 using Meatcorps.Engine.RayLib.Resources;
+using Meatcorps.Engine.RayLib.Scenes;
 using Raylib_cs;
 
 namespace Meatcorps.Engine.RayLib.Modules;
@@ -21,22 +31,22 @@ public class RayLibModule
     private readonly IUniversalConfig _config;
     private ICamera? _camera;
     private KeyboardKey _exitKey = KeyboardKey.Escape;
-    private int _fps = 60;
-    private int _initialHeight = 720;
-    private int _initialWidth = 1280;
+    private HostConfig _hostConfig = new HostConfig();
     private string _title = "Meatcorps Engine";
     private List<(string, IRenderTargetStrategyRenderer)> _debugRenderTargets = new List<(string, IRenderTargetStrategyRenderer)>();
 
     public RayLibModule()
     {
+        GlobalObjectManager.ObjectManager.Register(new Dispatcher());
         _config = GlobalObjectManager.ObjectManager.Get<IUniversalConfig>() ?? new FallbackConfig();
-    }
-
-    public static RayLibModule Setup()
-    {
-        GlobalObjectManager.ObjectManager.RegisterList<IResourceLoadOnInit>();
+        GlobalObjectManager.ObjectManager.Register<ITimeService>(new TimeService(new RaylibTimeProvider()));
+        var host = new RaylibLifeCycleHost(_title, _exitKey, new HostConfigFromFile(_hostConfig));
+        GlobalObjectManager.ObjectManager.Register(new DispatcherHostLifeCycleMonitor("loading"));
+        GlobalObjectManager.ObjectManager.Register(new PrimaryLifeCycleTaskWatcher());
+        GlobalObjectManager.ObjectManager.Register(host);
+        GlobalObjectManager.ObjectManager.Register<HostLifeCycleBase>(host);
+        GlobalObjectManager.ObjectManager.RegisterList<IAfterInitialize>();
         GlobalObjectManager.ObjectManager.RegisterList<IPostProcessor>();
-        GlobalObjectManager.ObjectManager.RegisterList<IGameLoopTask>();
         GlobalObjectManager.ObjectManager.RegisterList<IRenderTargetStrategyRenderer>();
         var raylibResource = GlobalObjectManager.ObjectManager.Get<IRaylibResource>();
 
@@ -45,26 +55,29 @@ public class RayLibModule
 
         GlobalObjectManager.ObjectManager.Register(raylibResource);
         GlobalObjectManager.ObjectManager.Register<IResource>(raylibResource);
-        GlobalObjectManager.ObjectManager.Register(new ResourceManager());
+    }
+
+    public static RayLibModule Setup()
+    {
         return new RayLibModule();
     }
 
     public RayLibModule SetInitialSize(int width, int height)
     {
-        _initialWidth = _config.GetOrDefault("Graphics", "WindowWidth", width, false);
-        _initialHeight = _config.GetOrDefault("Graphics", "WindowHeight", height, false);
+        _hostConfig.WindowWidth = _config.GetOrDefault("Graphics", "WindowWidth", width, false);
+        _hostConfig.WindowHeight = _config.GetOrDefault("Graphics", "WindowHeight", height, false);
         return this;
     }
 
     public RayLibModule AutoSize()
     {
         
-        _initialWidth = _config.GetOrDefault("Graphics", "WindowWidth", 0, false);
-        _initialHeight = _config.GetOrDefault("Graphics", "WindowHeight", 0, false);
-        if (_initialWidth == 0 || _initialHeight == 0)
+        _hostConfig.WindowWidth = _config.GetOrDefault("Graphics", "WindowWidth", 0, false);
+        _hostConfig.WindowHeight = _config.GetOrDefault("Graphics", "WindowHeight", 0, false);
+        if (_hostConfig.WindowWidth == 0 || _hostConfig.WindowHeight == 0)
         {
-            _initialWidth = Raylib.GetScreenWidth();
-            _initialHeight = Raylib.GetScreenHeight();
+            _hostConfig.WindowWidth = Raylib.GetScreenWidth();
+            _hostConfig.WindowHeight = Raylib.GetScreenHeight();
         }
         
         return this;
@@ -84,7 +97,7 @@ public class RayLibModule
 
     public RayLibModule SetFps(int fps)
     {
-        _fps = fps;
+        _hostConfig.FrameRate = fps;
         return this;
     }
 
@@ -119,7 +132,7 @@ public class RayLibModule
         return this;
     }
 
-    public RayLibModule SetResource<T>(T instance, string tag = "default") where T : class, IResourceLoadOnInit
+    public RayLibModule SetResource<T>(T instance, string tag = "default") where T : class, IAfterInitialize
     {
         if (MeatcorpsEngineLibSettings.IsDebug)
         {
@@ -127,7 +140,7 @@ public class RayLibModule
                 return this;
         }
 
-        GlobalObjectManager.ObjectManager.Add<IResourceLoadOnInit>(instance);
+        GlobalObjectManager.ObjectManager.Add<IAfterInitialize>(instance);
         GlobalObjectManager.ObjectManager.Register(instance, tag);
         return this;
     }
@@ -141,7 +154,7 @@ public class RayLibModule
         }
 
         GlobalObjectManager.ObjectManager.Add<IPostProcessor>(postProcessor);
-        GlobalObjectManager.ObjectManager.Add<IResourceLoadOnInit>(postProcessor);
+        GlobalObjectManager.ObjectManager.Add<IAfterInitialize>(postProcessor);
         
         if (postProcessor is IConfigChangeTracker tracker)
             GlobalObjectManager.ObjectManager.Add(tracker);
@@ -158,12 +171,10 @@ public class RayLibModule
 
     public RayLibModule Load<T>(T scene) where T : BaseScene
     {
-        GlobalObjectManager.ObjectManager.Add<IGameLoopTask>(new AudioTask());
-        GlobalObjectManager.ObjectManager.Add<IGameLoopTask>(new BackgroundServicesTask());
-        GlobalObjectManager.ObjectManager.Add<IGameLoopTask>(new LoadAfterRayLibInitTask());
-        GlobalObjectManager.ObjectManager.Add<IGameLoopTask>(new MouseTask());
-        GlobalObjectManager.ObjectManager.Add<IGameLoopTask>(new SceneTask());
-
+        GlobalObjectManager.ObjectManager.Register(new AudioDriver());
+        GlobalObjectManager.ObjectManager.Register(new RaylibMouseDevice());
+        var sceneManager = GlobalObjectManager.ObjectManager.Register(new RaylibSceneManager());
+        sceneManager.SwitchScene(new DefaultAssetLoaderScene("loading"), "loading");
         if (_camera is null)
             _camera = new FallBackCamera();
         
@@ -175,9 +186,10 @@ public class RayLibModule
 
         FinalRenderer();
 
-        var gameHost = new GameHost(_initialWidth, _initialHeight, _title, _fps, _camera);
-        gameHost.SetExistKey(_exitKey);
-        gameHost.SwitchScene(scene);
+        var host = GlobalObjectManager.ObjectManager.Get<RaylibLifeCycleHost>()!;
+        host.ExitKey = _exitKey;
+        host.Title = _title;
+        sceneManager.SwitchScene(scene);
 
         return this;
     }
@@ -218,9 +230,13 @@ public class RayLibModule
         return this;
     }
 
-    public GameHost Run()
+    public PrimaryLifeCycleTaskWatcher Run()
     {
-        var host = GlobalObjectManager.ObjectManager.Get<GameHost>()!;
+        // Backwards compatibility
+        GlobalObjectManager.ObjectManager.Register<ICamera>(
+            GlobalObjectManager.ObjectManager.Get<IRenderTargetStrategy>()!.Camera!);
+        GlobalObjectManager.ObjectManager.Register(new RenderService(GlobalObjectManager.ObjectManager));
+        var host = GlobalObjectManager.ObjectManager.Get<PrimaryLifeCycleTaskWatcher>()!;
         host.Run();
         return host;
     }

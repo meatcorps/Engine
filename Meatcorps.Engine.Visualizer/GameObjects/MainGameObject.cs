@@ -22,9 +22,11 @@ public class MainGameObject : BaseGameObject
     private MainScene _scene = null!;
 
     private bool _selectionStarted;
-    
+    private IRenderTargetStrategy _finalRenderer = null!;
+
     protected override void OnInitialize()
     {
+        _finalRenderer = GlobalObjectManager.ObjectManager.Get<IRenderTargetStrategy>("FINAL")!;
         if (GlobalObjectManager.ObjectManager.Get<ICamera>()! is ICameraFixedWidthAndHeight camera)
             _camera = camera;
 
@@ -393,7 +395,7 @@ public class MainGameObject : BaseGameObject
                 _scene.MousePositionGrid + new Vector2(31, 16), Color.White);
             
             var topLeftCorner = _camera.ScreenToWorld(Vector2.Zero);
-            var bottomRightCorner = _camera.ScreenToWorld(new Vector2(Scene.GameHost.Width, Scene.GameHost.Height));
+            var bottomRightCorner = _camera.ScreenToWorld(new Vector2(_finalRenderer.RenderWidth, _finalRenderer.RenderHeight));
             Raylib.DrawLineEx(
                 new Vector2((int)_scene.MousePositionGrid.X, topLeftCorner.Y),
                 new Vector2((int)_scene.MousePositionGrid.X, bottomRightCorner.Y), 2, new Color(255, 255, 255, 50));

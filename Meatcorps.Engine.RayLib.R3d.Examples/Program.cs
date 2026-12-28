@@ -29,7 +29,7 @@ var camera = new Camera3D(false);
 camera.Position3D = new Vector3(10, 1, 10);
 camera.Target3D = new Vector3(0, 1, 0);
 
-using var _ = RayLibModule.Setup()
+_ = RayLibModule.Setup()
     .RegisterCustomBuildAction(_ =>
     {
         R3dRegistrationHelper.AutoLoadAssets();

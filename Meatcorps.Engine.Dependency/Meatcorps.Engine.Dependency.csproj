@@ -1,0 +1,16 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <RootNamespace>Meatcorps.Engine.Dependency</RootNamespace>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="../Meatcorps.Engine.Dependency.Generator/Meatcorps.Engine.Dependency.Generator.csproj"
+                          ReferenceOutputAssembly="false" PrivateAssets="all" />
+
+        <None Include="../Meatcorps.Engine.Dependency.Generator/bin/$(Configuration)/netstandard2.0/Meatcorps.Engine.Dependency.Generator.dll"
+              Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
+    </ItemGroup>
+</Project>

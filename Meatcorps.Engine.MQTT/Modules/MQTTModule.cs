@@ -27,7 +27,6 @@ public class MQTTModule
         _settings = GlobalObjectManager.ObjectManager.Get<IUniversalConfig>()!;
         _client = client;
         _tracker = new MQTTSignalValueEvent(client);
-        GlobalObjectManager.ObjectManager.Register(client);
         GlobalObjectManager.ObjectManager.RegisterSet<ISignalValueEvent<MQTTGroup>>();
         GlobalObjectManager.ObjectManager.Add<ISignalValueEvent<MQTTGroup>>(_tracker);
     }

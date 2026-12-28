@@ -1,4 +1,6 @@
 using Meatcorps.Engine.Core.ObjectManager;
+using Meatcorps.Engine.Jobs;
+using Meatcorps.Engine.LifeCycle.Interfaces;
 using Meatcorps.Engine.RayLib.Interfaces;
 using Meatcorps.Engine.RayLib.R3d.Data;
 using Meatcorps.Engine.RayLib.R3d.Interfaces;
@@ -10,7 +12,7 @@ using Environment = R3D_cs.Environment;
 
 namespace Meatcorps.Engine.RayLib.R3d.Resources;
 
-public sealed class R3dCubemap : IResourceLoadOnInit, IR3dDispose
+public sealed class R3dCubemap : IAfterInitialize, IR3dDispose
 {
     private readonly string _path;
     private readonly CubemapLayout _layout;
@@ -18,8 +20,6 @@ public sealed class R3dCubemap : IResourceLoadOnInit, IR3dDispose
     private R3dSettings? _settings = null;
 
     public ref Cubemap DataRef => ref _data;
-    public int TotalResources => 1;
-    public int ResourcesLoaded { get; private set; }
 
     public AmbientMap? AmbientMap = null;
     
@@ -27,8 +27,8 @@ public sealed class R3dCubemap : IResourceLoadOnInit, IR3dDispose
     {
         _path = path;
         _layout = layout;
-        GlobalObjectManager.ObjectManager.RegisterList<IResourceLoadOnInit>();
-        GlobalObjectManager.ObjectManager.Add<IResourceLoadOnInit>(this);
+        GlobalObjectManager.ObjectManager.RegisterList<IAfterInitialize>();
+        GlobalObjectManager.ObjectManager.Add<IAfterInitialize>(this);
         GlobalObjectManager.ObjectManager.Register(this, path.Replace("\\", "/"));
         
         GlobalObjectManager.ObjectManager.RegisterList<IR3dDispose>();
@@ -53,22 +53,24 @@ public sealed class R3dCubemap : IResourceLoadOnInit, IR3dDispose
             env.Ambient.Map = AmbientMap.Value;
         });
     }
-    
-    public async Task Load()
-    {
-        var resource = GlobalObjectManager.ObjectManager.Get<IRaylibResource>()!;
-        if (resource.Exists(_path))
-        {
-            var image = await resource.LoadImage(_path);
-            await GlobalObjectManager.ObjectManager.Get<ResourceManager>()!.AddTaskToMainThread(() =>
-            {
-                _data = R3D.LoadCubemapFromImage(image, _layout);
-                Raylib.UnloadImage(image);
-            });
-        } else 
-            throw new Exception($"Cubemap resource not found: " + _path);
 
-        ResourcesLoaded = 1;
+    public void LoadDispatch(Dispatcher dispatcher)
+    {
+        dispatcher.DispatchTask(async () =>
+        {
+            var resource = GlobalObjectManager.ObjectManager.Get<IRaylibResource>()!;
+            if (resource.Exists(_path))
+            {
+                var image = await resource.LoadImage(_path);
+                await dispatcher.AddTaskToMainThread(() =>
+                {
+                    _data = R3D.LoadCubemapFromImage(image, _layout);
+                    Raylib.UnloadImage(image);
+                });
+            } else 
+                throw new Exception($"Cubemap resource not found: " + _path);
+        }, () => { });
+        
     }
 
     public void DisposeR3d()

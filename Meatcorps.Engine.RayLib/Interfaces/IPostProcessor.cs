@@ -1,8 +1,9 @@
+using Meatcorps.Engine.LifeCycle.Interfaces;
 using Raylib_cs;
 
 namespace Meatcorps.Engine.RayLib.Interfaces;
 
-public interface IPostProcessor : IResourceLoadOnInit
+public interface IPostProcessor: IAfterInitialize
 {
     bool Enabled { get; set; }
     bool IncludeUI { get; set; }

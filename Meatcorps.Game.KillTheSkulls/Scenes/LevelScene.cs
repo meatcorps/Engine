@@ -120,9 +120,9 @@ public class LevelScene : BaseScene
                 ))
                 .Register(() => new StringVariableCommand("PAUSESONG", _ => { _musicManager.Pause(); }))
                 .Register(() => new StringVariableCommand("RESUMESONG", _ => { _musicManager.Resume(); }))
-                .Register(() => new SimpleCommand("ENDLEVEL", () => { GameHost.SwitchScene(new LevelScene()); }))
+                .Register(() => new SimpleCommand("ENDLEVEL", () => { SceneManager.SwitchScene(new LevelScene()); }))
                 .Register(() => new StringVariableCommand("NEXTLEVEL",
-                    level => { GameHost.SwitchScene(new LevelScene("Assets/" + level)); }))
+                    level => { SceneManager.SwitchScene(new LevelScene("Assets/" + level)); }))
                 .Register(() => new DelayCommand("DELAYCOUNTDOWN", (on, firstTick) =>
                 {
                     if (firstTick)
@@ -373,7 +373,7 @@ public class LevelScene : BaseScene
             foreach (var player in _players)
                 player.Score = player.StartScore;
 
-            GameHost.SwitchScene(new LevelScene(_levelPath));
+            SceneManager.SwitchScene(new LevelScene(_levelPath));
         }
         
         
@@ -381,7 +381,7 @@ public class LevelScene : BaseScene
 
     public void EndGame()
     {
-        GameHost.SwitchScene(new EndScene());
+        SceneManager.SwitchScene(new EndScene());
     }
 
     protected override void OnDispose()

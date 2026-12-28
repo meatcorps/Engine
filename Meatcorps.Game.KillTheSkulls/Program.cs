@@ -62,7 +62,7 @@ Raylib.SetTraceLogLevel(TraceLogLevel.Warning);
 
 RaylibAssetsModule.Load(new AssetConfig());
 
-using var _ = RayLibModule.Setup()
+_ = RayLibModule.Setup()
     .SetTitle("Meatcorps " + GlobalObjectManager.ObjectManager.Get<ArcadeGame>()!.Name)
     .SetInitialSize(1920, 1080)
     .SetFixedSizeCamera(640, 360)

@@ -41,7 +41,7 @@ public class EndScene : BaseScene
     {
         _timer.Update(true, deltaTime);
         if (_timer.Output || (TimeLeft < 12 && (_controller.GetState(1, SnakeInput.Action).IsPressed || _controller.GetState(2, SnakeInput.Action).IsPressed)))
-            GameHost.SwitchScene(new IntroScene());
+            SceneManager.SwitchScene(new IntroScene());
     }
 
     protected override void OnDispose()

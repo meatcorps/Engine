@@ -131,7 +131,7 @@ public class LevelScene : BaseScene
                 }))
                 .Register(() => new StringVariableCommand("PAUSESONG", _ => { _musicManager.Pause(); }))
                 .Register(() => new StringVariableCommand("RESUMESONG", _ => { _musicManager.Resume(); }))
-                .Register(() => new SimpleCommand("ENDLEVEL", () => { GameHost.SwitchScene(new LevelScene()); }))
+                .Register(() => new SimpleCommand("ENDLEVEL", () => { SceneManager.SwitchScene(new LevelScene()); }))
                 .Register(() => new StringVariableCommand("NEXTLEVEL",
                     level => { _nextLevel = "Assets/" + level; }))
                 .Register(() => new IntVariableCommand("SPEED",
@@ -181,7 +181,7 @@ public class LevelScene : BaseScene
         _parser.Load();
 
         SceneObjectManager.Register(_level);
-        var cameraManager = new CameraControllerGameObject(GlobalObjectManager.ObjectManager.Get<ICamera>()!);
+        var cameraManager = new CameraControllerGameObject(GlobalObjectManager.ObjectManager.Get<IRenderTargetStrategy>()!.Camera!);
         var center = new Vector2(320 - ((640f - _level.LevelWidth * _level.GridSize) / 2),
             180 - ((360f - _level.LevelHeight * _level.GridSize) / 2));
 
@@ -452,8 +452,9 @@ public class LevelScene : BaseScene
 
         if (DemoMode)
         {
-            GlobalObjectManager.ObjectManager.Get<BaseScene>()!.RemoveScene(this);
-            GlobalObjectManager.ObjectManager.Get<BaseScene>()!.AddScene(new LevelScene(_levelPath, true));
+            var primaryScene = GlobalObjectManager.ObjectManager.Get<BaseScene>()!;
+            primaryScene.RemoveScene(this);
+            primaryScene.AddScene(new LevelScene(_levelPath, true));
             return;
         }
 
@@ -473,7 +474,7 @@ public class LevelScene : BaseScene
             foreach (var player in _players)
                 player.Score = player.StartScore;
 
-            GameHost.SwitchScene(new LevelScene(_levelPath));
+            SceneManager.SwitchScene(new LevelScene(_levelPath));
         }
     }
 
@@ -483,9 +484,9 @@ public class LevelScene : BaseScene
             return;
 
         if (_nextLevel == "")
-            GameHost.SwitchScene(new EndScene());
+            SceneManager.SwitchScene(new EndScene());
         else
-            GameHost.SwitchScene(new LevelScene(_nextLevel));
+            SceneManager.SwitchScene(new LevelScene(_nextLevel));
     }
 
     protected override void OnDispose()

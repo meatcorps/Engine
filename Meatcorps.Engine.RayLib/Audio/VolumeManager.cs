@@ -46,6 +46,11 @@ public sealed class VolumeManager : IBackgroundService
         }
     }
 
+    public void Initialize()
+    {
+        
+    }
+
     public void PreUpdate(float deltaTime)
     {
         if (_initialized)

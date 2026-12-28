@@ -1,13 +1,15 @@
 using System.Drawing;
 using Meatcorps.Engine.Core.Data;
 using Meatcorps.Engine.Core.ObjectManager;
+using Meatcorps.Engine.Jobs;
+using Meatcorps.Engine.LifeCycle.Interfaces;
 using Meatcorps.Engine.RayLib.Interfaces;
 using Raylib_cs;
 using Rectangle = Raylib_cs.Rectangle;
 
 namespace Meatcorps.Engine.RayLib.Resources;
 
-public sealed class Texture2DItem<T> : IResourceLoadOnInit, IDisposable where T : Enum
+public sealed class Texture2DItem<T> : IAfterInitialize, IDisposable where T : Enum
 {
     private readonly string _path;
     private readonly Dictionary<T, List<Rectangle>> _spriteAnimations = new();
@@ -40,22 +42,21 @@ public sealed class Texture2DItem<T> : IResourceLoadOnInit, IDisposable where T 
         _isDisposed = true;
     }
 
-    public int TotalResources => 1;
-    public int ResourcesLoaded { get; private set; }
-
-    public async Task Load()
+    public void LoadDispatch(Dispatcher dispatcher)
     {
         if (_isLoaded)
             return;
         _isLoaded = true;
-        Name = Path.GetFileNameWithoutExtension(_path);
-        Texture = await GlobalObjectManager.ObjectManager.Get<IRaylibResource>()!.LoadTexture(_path);
-        await GlobalObjectManager.ObjectManager.Get<ResourceManager>()!.AddTaskToMainThread(() =>
+        
+        dispatcher.DispatchTask(async () =>
         {
-            Raylib.SetTextureFilter(Texture, _filter);
-        });
-        ResourcesLoaded = 1;
-        TextureRect = new Rectangle(0, 0, Texture.Width, Texture.Height);
+            Name = Path.GetFileNameWithoutExtension(_path);
+            Texture = await GlobalObjectManager.ObjectManager.Get<IRaylibResource>()!.LoadTexture(_path);
+            await dispatcher.AddTaskToMainThread(() =>
+            {
+                Raylib.SetTextureFilter(Texture, _filter);
+            });
+        }, () => { TextureRect = new Rectangle(0, 0, Texture.Width, Texture.Height); });
     }
 
     public Texture2DItem<T> WithFilter(TextureFilter filter)

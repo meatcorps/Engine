@@ -14,7 +14,12 @@ public class GameTaskBackgroundService: IBackgroundService, IDisposable
     {
         GlobalObjectManager.ObjectManager.Add<IBackgroundService>(this);
     }
-    
+
+    public void Initialize()
+    {
+        
+    }
+
     public void PreUpdate(float deltaTime)
     {
     }
