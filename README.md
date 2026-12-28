@@ -1,171 +1,126 @@
-# Meatcorps.Engine – A Code-First Arcade Game Engine
+# Meatcorps.Engine
 
 [![Publish NuGet](https://github.com/meatcorps/Engine/actions/workflows/nugetpublish.yml/badge.svg)](https://github.com/meatcorps/Engine/actions/workflows/nugetpublish.yml)
 
-(Click here for the documentation / wiki!)[https://github.com/meatcorps/Engine/wiki]
+**Meatcorps.Engine is a code-first C# framework for arcade games, custom cabinets, and desktop tools.** Start with a Raylib scene, draw at a fixed resolution, and add controller mappings, CRT effects, or cabinet hardware as you need them. You can build and run a game entirely from your IDE or the command line.
 
-(Click here for updates on Reddit!)[https://reddit.com/r/meatcorps]
+The same lifecycle runs [Tailer](Meatcorps.Engine.Tailer/Program.cs), a desktop log viewer built with Silk.NET, OpenGL, Paper, and Origami. Its window, input, and rendering code live outside the shared engine core.
 
-**Meatcorps.Engine** is a lightweight, code-first game framework built on top of **Raylib**.  
-It’s designed for speed, clarity, and arcade-style projects — no heavy IDE tools, no scene editors, just code.
+[Raylib notes](https://docs.meatcorps.nl/) · [Wiki](https://github.com/meatcorps/Engine/wiki) · [NuGet packages](https://www.nuget.org/packages?q=Meatcorps.Engine) · [Community](https://www.reddit.com/r/meatcorps/) · [MIT license](LICENSE)
 
-![Introduction image.](Assets/intropicture.png)
+![Meatcorps.Engine arcade preview](Assets/intropicture.png)
 
-## Get started
-### With template (RECOMMENDED!)
-Use the following command to install the dotnet templates:
+## Run an example
 
-`dotnet new install Meatcorps.Engine.ProjectTemplates`
+Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and open [Meatcorps.Engine.sln](Meatcorps.Engine.sln) or use the commands below. From the repository root, run the 2D example to see a 640 × 360 camera, bloom, CRT processing, and ImGui together.
 
-Then use gamestarter including some shaders, controller, keyboard support and more (RECOMMENDED!):
+```sh
+cd Meatcorps.Engine.Raylib.Examples
+dotnet run -f net10.0
+```
 
-`dotnet new mcGameStarterTemplate -n YourGameName`
+Run each command from the project directory. [`CoreModule.Load()`](Meatcorps.Engine.Core/Modules/CoreModule.cs) sets the working directory to `AppContext.BaseDirectory`, so copy runtime assets to the build output and pass absolute paths for external files.
 
-**OR** Really bare bone, then use the following:
+| To explore | Open the project and run `dotnet run -f net10.0` |
+| --- | --- |
+| 2D rendering, input, fonts, and sound effects | [Meatcorps.Engine.Raylib.Examples](Meatcorps.Engine.Raylib.Examples/Program.cs) |
+| 3D cameras, R3D assets, and post-processing | [Meatcorps.Engine.RayLib.R3d.Examples](Meatcorps.Engine.RayLib.R3d.Examples/Program.cs) |
+| A desktop application with its own OpenGL host | [Meatcorps.Engine.Tailer](Meatcorps.Engine.Tailer/Program.cs) |
 
-`dotnet new mcBareBoneTemplate -n YourGameName`
+Tailer accepts file paths as arguments. From its project directory in Bash or Zsh, try `dotnet run -f net10.0 -- "$PWD/../README.md"`. When several tabs are open, press **Left Shift twice** to open the tab switcher.
 
-### Without template 
-Install nuget package `Meatcorps.Engine.RayLib` then use the following minimal snipped:
+## Start a game
+
+### Use a published template
+
+The [Game Starter](Templates/Meatcorps.Game.GameStarter/Program.cs) includes input mappings, assets, audio, and post-processing.
+
+```sh
+dotnet new install Meatcorps.Engine.ProjectTemplates
+dotnet new mcGameStarterTemplate -n MyGame -o MyGame
+cd MyGame
+dotnet run
+```
+
+For a single scene and game object, use `dotnet new mcBareBoneTemplate -n MyGame -o MyGame` instead. Both templates use NuGet packages. For the code in your checkout, use the example projects above.
+
+### Build a scene in C#
+
+Start with a .NET 10 console project and add `Meatcorps.Engine.RayLib` with `dotnet add package Meatcorps.Engine.RayLib --prerelease`. This example uses the lifecycle API in this repository. If your package exposes a different API, reference [the Raylib project](Meatcorps.Engine.RayLib/Meatcorps.Engine.RayLib.csproj) directly.
+
 ```csharp
 using Meatcorps.Engine.Core.Modules;
-using Meatcorps.Engine.Core.ObjectManager;
-using Meatcorps.Engine.Core.Settings;
 using Meatcorps.Engine.Core.Storage.Data;
 using Meatcorps.Engine.Logging.Module;
 using Meatcorps.Engine.RayLib.Abstractions;
 using Meatcorps.Engine.RayLib.Modules;
-using Meatcorps.Engine.RayLib.PostProcessing.Extensions;
-using Meatcorps.Engine.RayLib.Resources;
 using Raylib_cs;
 
 LoggingModule.Load();
 CoreModule.Load();
 BasicConfig.Load();
 
-MeatcorpsEngineLibSettings.IsDebug = true;
-
-using var _ = RayLibModule.Setup()
-    .SetTitle("Meatcorps Game Starter")
-    .SetInitialSize(1920, 1080) // Turn this off when publishing the game!
-    .Load(new ExampleScene())
+RayLibModule.Setup()
+    .SetTitle("My Arcade Game")
+    .SetInitialSize(1280, 720)
+    .SetFixedSizeCamera(640, 360)
+    .Load(new GameScene())
     .Run();
 
-
-public class ExampleScene : BaseScene
+public sealed class GameScene : BaseScene
 {
-    protected override void OnInitialize()
-    {
-        AddGameObject(new ExampleGameObject());
-    }
-
-    protected override void OnUpdate(float deltaTime)
-    {
-    }
-
-    protected override void OnDispose()
-    {
-    }
+    protected override void OnInitialize() => AddGameObject(new TitleText());
+    protected override void OnUpdate(float deltaTime) { }
+    protected override void OnDispose() { }
 }
 
-public class ExampleGameObject : BaseGameObject
+public sealed class TitleText : BaseGameObject
 {
-    protected override void OnInitialize()
-    {
-    }
-
-    protected override void OnUpdate(float deltaTime)
-    {
-    }
-
+    protected override void OnInitialize() { }
+    protected override void OnUpdate(float deltaTime) { }
     protected override void OnDraw()
     {
-        Raylib.DrawText("HELLO WORLD!", 32, 32, 16, Color.White);
+        Raylib.DrawText("INSERT COIN", 32, 32, 24, Color.White);
         base.OnDraw();
     }
 
-    protected override void OnDispose()
-    {
-    }
+    protected override void OnDispose() { }
 }
 ```
 
-## Philosophy
+The camera keeps game coordinates at 640 × 360 while the window starts at twice that size. Add objects in [BaseScene.OnInitialize](Meatcorps.Engine.RayLib/Abstractions/BaseScene.cs) and put their behaviour in [BaseGameObject](Meatcorps.Engine.RayLib/Abstractions/BaseGameObject.cs). Calling `.Run()` blocks until shutdown. If an older template uses `using var _ = RayLibModule.Setup()`, remove the `using var _ =` prefix when using the current lifecycle API.
 
-- **Code First. Always.**  
-  Your IDE *is* your editor. Game logic, UI, effects, input — everything is expressed in C# code.  
-  No hidden metadata, no fragile scene files. The source *is* the game.  
+## How the engine runs
 
-- **Composable Building Blocks.**  
-  The engine is made of small, orthogonal pieces — `BaseGameObject`, `InlineRender`, `Texture2DItem`, `RenderService`, `InputRouter`.  
-  You wire them together however you like. Think “Lego bricks”, not “monolithic editor”.  
+[RayLibModule](Meatcorps.Engine.RayLib/Modules/RayLibModule.cs) wires up the host, scene manager, render service, and dispatcher. Most games can stay in scenes and game objects. For a tool, a custom renderer, or a service, you can work directly with the lifecycle.
 
-- **Arcade at Heart.**  
-  Meatcorps.Engine was born for real arcade machines.  
-  Big sprites, CRT shaders, crunchy audio, external controllers — it thrives on that plug-and-play retro vibe.  
+- **Hosts and tasks.** [PrimaryLifeCycleTaskWatcher](Meatcorps.Engine.LifeCycle/PrimaryLifeCycleTaskWatcher.cs) starts primary tasks, calls `SyncFrame()`, and updates background services. Each primary task owns its work and implements `Stop()`. The watcher disposes global services after the last primary task finishes.
+- **Stages and profiles.** A host decides when to run each stage. Register callbacks by stage, priority, and profile. Use `*` for callbacks that should run across profiles. In the [Raylib host](Meatcorps.Engine.RayLib/Game/RaylibLifeCycleHost.cs), fixed steps run before variable updates, and `LateUpdate` and `PostRender` run in reverse priority order.
+- **Loading.** The [loading monitor](Meatcorps.Engine.LifeCycle/Services/DispatcherHostLifeCycleMonitor.cs) switches to the `loading` profile during startup, dispatches registered resources, then restores the previous profile when the queue drains. Later work can run during gameplay or explicitly request the loading profile.
+- **Rendering.** Register resources with `SetResource` and effects with `SetProcessing` before `Load`. The [2D example](Meatcorps.Engine.Raylib.Examples/Program.cs) shows how to combine a fixed camera, bloom, and a CRT frame. The [R3D example](Meatcorps.Engine.RayLib.R3d.Examples/Program.cs) uses the same setup with `Enable3D()` and a 3D camera.
 
-- **Practical, Not Maximal.**  
-  No sprawling editor UI, no “AAA-ready” features that you’ll never use.  
-  What you get is what you need: rendering, input, layout, tweening, sound, and hardware hooks.  
-  Enough to make it shine, nothing to slow it down.  
+## Find a module
 
-## Why not Unity/Unreal?
-Because this isn’t a “general purpose” engine — it’s an **arcade machine engine**.  
-Optimized for quick iteration, post-processing fun, and hardware integration, without the overhead of a full commercial engine.  
+| Area | Where to start |
+| --- | --- |
+| Shared services | [Core](Meatcorps.Engine.Core/README.md) provides object registration, configuration, and timing. [Logging](Meatcorps.Engine.Logging/README.md) configures Serilog. |
+| Application loops | [LifeCycle](Meatcorps.Engine.LifeCycle/README.md) covers stage handles, profiles, and shutdown. Compare the [Silk.NET host](Meatcorps.Engine.Tailer/Host/SilkOpenGlLifecycleHost.cs) with the Raylib host. |
+| Background work | [Jobs](Meatcorps.Engine.Jobs/README.md) covers worker jobs and cooperative game tasks. [Dispatcher](Meatcorps.Engine.Jobs/Dispatcher.cs) queues completion callbacks for the main update loop. |
+| Node graphs | [Graph](Meatcorps.Engine.Graph/README.md) defines nodes, typed ports, connections, and persistence. [Graph.Instance](Meatcorps.Engine.Graph.Instance/README.md) creates runnable sessions and propagates values. |
+| Entity systems | [TreeECS](Meatcorps.Engine.Ecs/README.md) provides component storage and queries for data-oriented gameplay. |
+| Cabinet hardware | [Controllers](Meatcorps.Engine.Hardware.Controllers/README.md) and [ArduinoController](Meatcorps.Engine.Hardware.ArduinoController/README.md) connect input and hardware. [Arcade](Meatcorps.Engine.Arcade/README.md) handles multiplayer sessions and points. |
+| Asset packaging | [Assets](Meatcorps.Engine.Assets/README.md) and the [packager](Meatcorps.Engine.Assets.Packager) support packaged game resources. |
+| Streaming | [RayLib.Stream](Meatcorps.Engine.RayLib.Stream/README.md) documents experimental macOS RTSP streaming and its native requirements. |
 
-## Ideal Use Cases
-- Arcade projects (custom cabinets, touchscreens, CRT builds).  
-- Tight, focused 2D games.  
-- Experiments where you want full control without editor bloat.  
+## Development
 
----
+The [shared build settings](Directory.Build.props) list .NET 8 and .NET 10. Individual projects can specify their own targets. Run the graph and ECS tests from the repository root.
 
-## Core Components Overview
-
-### `BaseScene`
-- Manages a collection of `BaseGameObject`s.  
-- Controls update loops: `PreUpdate`, `Update`, `AlwaysUpdate`, `LateUpdate`.  
-- Integrates with `ObjectManager` for registration and lookups.  
-- Supports sub-scenes and scene switching.
-
-### `BaseGameObject`
-- Core unit of gameplay and UI.  
-- Lifecycle hooks: `OnInitialize`, `OnUpdate`, `OnDraw`, `OnDispose`.  
-- Properties for `Position`, `Layer`, `Camera` target, and visibility.  
-- Can be injected into any scene with minimal setup.
-
-### `RenderService`
-- Centralized rendering pipeline.  
-- Organizes objects by scene layer and game object layer.  
-- Separates **World** and **UI** rendering using camera and render targets.  
-- Supports post-processing chains and pixel-perfect strategies.
-
-### `InlineRender`
-- Lightweight inline layout engine (inspired by CSS flexbox).  
-- Handles wrapping, alignment (`HAlign`, `VAlign`), auto-sizing.  
-- Works with text, textures, sprites, animations, and custom draw calls.  
-- Perfect for HUDs, scoreboards, dialog boxes, and CRT overlays.
-
-### `Texture2DItem<T>`
-- Strongly-typed sprite atlas manager.  
-- Maps enums to source rectangles in a texture.  
-- Supports animation, tinting, scaling, and integration with `InlineRender`.
-
-### `InputRouter` + `ArduinoControllerModule`
-- Device-agnostic input mapping.  
-- Route inputs from keyboard, gamepads, or custom arcade controllers.  
-- Full support for per-button LED animations (`BlinkAnimation`, `FlashAnimation`, `AnimationChain`).  
-- Player-assignable input maps for multiplayer setups.
-
----
-
-## TL;DR
-Meatcorps.Engine is **code-first game development** for **arcade projects**.  
-Fast, modular, fun — no editor required.
-
+```sh
+dotnet test Meatcorps.Engine.Graph.Tests -f net10.0
+dotnet test Meatcorps.Engine.Ecs.Tests -f net10.0
+```
 
 ## Audio policy
 
-- Public repo includes only placeholder audio in `Assets/PlaceHolders/`.
-- Actual music and sound effects are licensed and stored locally in `Assets/Music/` and `Assets/SoundFX/`.
-- If missing, the engine automatically loads placeholders.
+The public repository uses placeholder audio in `Assets/PlaceHolders/`. Keep licensed music and effects local in `Assets/Music/` and `Assets/SoundFX/`. The audio loaders fall back to `music.mp3` or `sound.wav` in the placeholder directory for missing files. To cover unmapped enum values too, call `UsePlaceHoldersForMissingFiles()` on the music or sound resource, as shown for sound effects in the [2D example](Meatcorps.Engine.Raylib.Examples/Program.cs).
