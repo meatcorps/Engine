@@ -6,10 +6,12 @@ using Meatcorps.Engine.LifeCycle;
 using Meatcorps.Engine.LifeCycle.Config;
 using Meatcorps.Engine.LifeCycle.Data;
 using Meatcorps.Engine.LifeCycle.Tools;
+using Silk.NET.Core;
 using Silk.NET.Input;
 using Silk.NET.Maths;
 using Silk.NET.OpenGL;
 using Silk.NET.Windowing;
+using StbImageSharp;
 
 namespace Meatcorps.Engine.Tailer.Host;
 
@@ -20,7 +22,8 @@ public class SilkOpenGlLifecycleHost: HostLifeCycleBase, IDisposable
     private IInputContext _inputContext;
     private TimeService _timeService;
     private TaskCompletionSource _runSource;
-    
+    private long _frameStart;
+
     public SilkOpenGlLifecycleHost(IHostConfig config, string name = "default") : base(config, name)
     {
     }
@@ -35,13 +38,15 @@ public class SilkOpenGlLifecycleHost: HostLifeCycleBase, IDisposable
         UpdateLoopTime = new FrameTimer();
         RenderLoopTime = new FrameTimer();
         Stages[DefaultLifeCycleStages.PreInitialization].ExecuteForward(0);
+        Stages[DefaultLifeCycleStages.PreInitialization].AutoRunOnRegister = true;
         
         _window = Window.Create(
             WindowOptions.Default with
             {
                 Size = new Vector2D<int>(Config.WindowWidth, Config.WindowHeight),
                 ShouldSwapAutomatically = false,
-                VSync = Config.VSync
+                VSync = Config.VSync,
+                IsEventDriven = true
             });
 
         _window.Load += () =>
@@ -52,6 +57,7 @@ public class SilkOpenGlLifecycleHost: HostLifeCycleBase, IDisposable
             ServiceContainer.Register(_window);
             ServiceContainer.Register(_inputContext);
             Stages[DefaultLifeCycleStages.PostInitialization].ExecuteForward(0);
+            Stages[DefaultLifeCycleStages.PostInitialization].AutoRunOnRegister = true;
         };
 
         _window.FramebufferResize += s =>
@@ -77,6 +83,8 @@ public class SilkOpenGlLifecycleHost: HostLifeCycleBase, IDisposable
     {
         if (_window.IsClosing)
             return;
+        
+        _frameStart = Stopwatch.GetTimestamp();
         
         Stages[DefaultLifeCycleStages.BeforeUpdate].ExecuteForward(0);
         _timeService.UpdateFrameTimes();
@@ -113,7 +121,26 @@ public class SilkOpenGlLifecycleHost: HostLifeCycleBase, IDisposable
         Stages[DefaultLifeCycleStages.PostRender].ExecuteBackward(_timeService.DeltaTime);
 
         _window.GLContext!.SwapBuffers();
+        
+        // Todo: Make this centralized
+        if (Config.FrameRate > 0)
+        {
+            var target = TimeSpan.FromSeconds(1.0 / Config.FrameRate);
+            var elapsed = Stopwatch.GetElapsedTime(_frameStart);
+            var remaining = target - elapsed;
+
+            _window.Title = $"Meatcorps Engine Tailer - {totalSteps} steps | Time left: {remaining.TotalMilliseconds}ms";
+            if (remaining > TimeSpan.Zero)
+                Thread.Sleep(remaining);
+        }
+        
         base.SyncFrame();
+    }
+
+    public override void Stop()
+    {
+        _window.Close();
+        base.Stop();
     }
 
     public void Dispose()

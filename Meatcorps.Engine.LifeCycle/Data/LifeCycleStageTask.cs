@@ -15,10 +15,15 @@ public class LifeCycleStageTaskCollection
     private Queue<LifeCycleStageTask> _toRemove = new();
     private bool _reOrderNeeded = false;
     public string Profile { get; set; } = "default";
+    public bool AutoRunOnRegister { get; set; }
 
     public LifeCycleStageTask Add(Action<float> item, int priority, string profile, bool enabled = true)
     {
         var task = new LifeCycleStageTask { Task = item, Priority = priority, Enabled = enabled, Profile = profile };
+        
+        if (AutoRunOnRegister)
+            task.Task(0);
+
         _toAdd.Enqueue(task);
         _reOrderNeeded = true;
         return task;

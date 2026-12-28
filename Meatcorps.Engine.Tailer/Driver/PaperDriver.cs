@@ -10,7 +10,7 @@ using Silk.NET.Maths;
 using Silk.NET.OpenGL;
 using Silk.NET.Windowing;
 
-namespace Meatcorps.Engine.Tailer;
+namespace Meatcorps.Engine.Tailer.Driver;
 
 public sealed class PaperDriver : IDisposable
 {
