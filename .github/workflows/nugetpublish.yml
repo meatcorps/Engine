@@ -1,4 +1,3 @@
-
 name: Publish NuGet
 
 on:
@@ -126,6 +125,85 @@ jobs:
           path: Meatcorps.Engine.RayLib.Stream/obj/native/runtimes/
           if-no-files-found: error
           retention-days: 7
+
+  tailer:
+    name: Publish Tailer (${{ matrix.rid }})
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2022
+            rid: win-x64
+            archive: zip
+            runtime: coreclr.dll
+          - os: macos-15
+            rid: osx-arm64
+            archive: tar.gz
+            runtime: libcoreclr.dylib
+          - os: ubuntu-24.04
+            rid: linux-x64
+            archive: tar.gz
+            runtime: libcoreclr.so
+
+    env:
+      RID: ${{ matrix.rid }}
+      OUTPUT_DIR: dist/Tailer-${{ matrix.rid }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Publish self-contained Tailer
+        shell: bash
+        run: |
+          set -euo pipefail
+          dotnet publish Meatcorps.Engine.Tailer/Meatcorps.Engine.Tailer.csproj \
+            -c Release -f net10.0 -r "$RID" --self-contained true \
+            -p:ContinuousIntegrationBuild=true -o "$OUTPUT_DIR"
+
+      - name: Verify executable, .NET runtime and assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$OUTPUT_DIR"
+          app=Meatcorps.Engine.Tailer
+          if [[ "$RID" == win-* ]]; then
+            app="$app.exe"
+          else
+            test -x "$app"
+          fi
+          for file in "$app" "${{ matrix.runtime }}" Meatcorps.Engine.Tailer.dll \
+            Assets/Fonts/unscii-16.ttf Assets/icon.png Assets/icon.ico
+          do
+            if [[ ! -s "$file" ]]; then
+              echo "::error::Missing or empty Tailer file: $file"
+              exit 1
+            fi
+          done
+
+      - name: Package Windows build
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: tar.exe -a -cf "Tailer-$env:RID.zip" -C dist "Tailer-$env:RID"
+
+      - name: Package Unix build with executable permissions
+        if: runner.os != 'Windows'
+        shell: bash
+        run: tar -czf "Tailer-$RID.tar.gz" -C dist "Tailer-$RID"
+
+      - name: Upload Tailer
+        uses: actions/upload-artifact@v7
+        with:
+          path: Tailer-${{ matrix.rid }}.${{ matrix.archive }}
+          archive: false
+          if-no-files-found: error
 
   publish:
     name: Pack and publish NuGet
