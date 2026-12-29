@@ -1,5 +1,7 @@
 using System.Collections.Concurrent;
+using Meatcorps.Engine.Core.ObjectManager;
 using Meatcorps.Engine.Jobs.Data;
+using Microsoft.Extensions.Logging;
 
 namespace Meatcorps.Engine.Jobs;
 
@@ -17,6 +19,7 @@ public class JobScheduler : IDisposable
     private bool _itemsScheduled;
     private int _queueId;
     private bool _waiting;
+    private readonly ILogger<JobScheduler> _logger;
     public ThreadQueue<(Action<int, JobMetaData>, JobMetaData)> CurrentQueue { get; private set; }
 
     public int RunningJobs => _runningJobs;
@@ -24,6 +27,7 @@ public class JobScheduler : IDisposable
 
     public JobScheduler(JobSettings? settings = null)
     {
+        _logger = LoggingService.GetLogger<JobScheduler>();
         Settings = settings ?? new JobSettings();
         _queue =
         [
@@ -195,9 +199,8 @@ public class JobScheduler : IDisposable
     {
         foreach (var worker in _workers)
         {
-            Console.Write(worker.Id + ":" + (worker.CurrentRunId == -1 ? "STOP" : "RUN ") + " (" + worker.CurrentJobId + ") | ");
+            _logger.LogDebug("{WorkerId}:{Stop} ({WorkerCurrentJobId})", worker.Id, worker.CurrentRunId == -1 ? "STOP" : "RUN ", worker.CurrentJobId);
         }
-        Console.WriteLine();
     }
 
     public void RunnerFinished(int runId)

@@ -1,4 +1,6 @@
+using Meatcorps.Engine.Core.ObjectManager;
 using Meatcorps.Engine.Jobs.Data;
+using Microsoft.Extensions.Logging;
 
 namespace Meatcorps.Engine.Jobs;
 
@@ -12,6 +14,7 @@ public class JobWorker : IDisposable
     public int CurrentRunId { get; private set; }
 
     public readonly int Id;
+    private readonly ILogger<JobWorker> _logger;
     public int CurrentJobId { get; private set; }
 
     public JobWorker(int id, JobScheduler scheduler)
@@ -20,6 +23,7 @@ public class JobWorker : IDisposable
         Id = id;
         _scheduler = scheduler;
         _task = Task.Run(BackgroundRunner);
+        _logger = LoggingService.GetLogger<JobWorker>();
     }
 
     public void Start(int runId)
@@ -57,12 +61,7 @@ public class JobWorker : IDisposable
             }
             catch (Exception e)
             {
-                Console.WriteLine(
-                    "#################################### JOB ERROR!!! ###############################################");
-                Console.WriteLine(e);
-                Console.WriteLine(
-                    "####################################################################################################");
-                
+                _logger.LogError(e, "Job error");
             }
             finally
             {

@@ -10,6 +10,7 @@
 
     <ItemGroup>
       <ProjectReference Include="..\Meatcorps.Engine.Hardware.ArduinoController\Meatcorps.Engine.Hardware.ArduinoController.csproj" />
+      <ProjectReference Include="..\Meatcorps.Engine.Logging\Meatcorps.Engine.Logging.csproj" />
     </ItemGroup>
 
 </Project>

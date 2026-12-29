@@ -10,6 +10,7 @@ using Meatcorps.Engine.RayLib.ImGuiTools.Controllers;
 using Meatcorps.Engine.RayLib.ImGuiTools.Interfaces;
 using Meatcorps.Engine.RayLib.Interfaces;
 using Meatcorps.Engine.RayLib.Renderer;
+using Microsoft.Extensions.Logging;
 using Raylib_cs;
 
 namespace Meatcorps.Engine.RayLib.ImGuiTools;
@@ -32,6 +33,7 @@ public class ImGuiManager: IBackgroundService, IRenderer, IDisposable
     private float _deltaTime;
     private bool _darkMode = true;
     private readonly LifeCycleStageHandle _handle;
+    private readonly ILogger<ImGuiManager> _logger;
 
     public ImGuiManager(string targetRenderTarget = "UI", bool darkMode = true, int sceneLayer = 1, int layer = 1)
     {
@@ -41,6 +43,8 @@ public class ImGuiManager: IBackgroundService, IRenderer, IDisposable
         SceneLayer = sceneLayer;
         _handle = GlobalObjectManager.ObjectManager.Get<HostLifeCycleBase>()!
             .Register(DefaultLifeCycleStages.PostInitialization, AfterInitialize, 60, "*", true);
+        
+        _logger = LoggingService.GetLogger<ImGuiManager>();
     }
 
     private void AfterInitialize(float obj)
@@ -146,7 +150,7 @@ public class ImGuiManager: IBackgroundService, IRenderer, IDisposable
     {
         if (_deltaTime == 0)
         {
-            Console.WriteLine("Delta time is 0. This is bad.");
+            _logger.LogWarning("Delta time is 0. This is bad.");
             return;
         }
 

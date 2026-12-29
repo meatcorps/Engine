@@ -3,6 +3,7 @@ using Meatcorps.Engine.Arcade.Data;
 using Meatcorps.Engine.Core.ObjectManager;
 using Meatcorps.Engine.Core.Settings;
 using Meatcorps.Engine.Core.Storage.Services;
+using Microsoft.Extensions.Logging;
 
 namespace Meatcorps.Engine.Arcade.Services;
 
@@ -11,10 +12,12 @@ public class HighScoreService
     private readonly int _maxScores;
     private readonly ArcadeScores _scores;
     private readonly PersistentDatabase _database;
-    
+    private readonly ILogger<HighScoreService> _logger;
+
     private HighScoreService()
     {
         _database = GlobalObjectManager.ObjectManager.Get<PersistentDatabase>()!;
+        _logger = LoggingService.GetLogger<HighScoreService>();
 
         if (_database.TryGetValue("highscores", out var value))
             _scores = JsonSerializer.Deserialize<ArcadeScores>((string)value) ?? new ArcadeScores();
@@ -26,13 +29,11 @@ public class HighScoreService
 
         if (MeatcorpsEngineLibSettings.IsDebug)
         {
-            Console.WriteLine("Leaderboard rank:");
+            _logger.LogDebug("Leaderboard rank:");
             foreach (var score in GetLeaderboard(10))
-            {
-                Console.WriteLine($"#{score.rank} {score.item.Name} ({score.item.Score})");
+            { 
+                _logger.LogDebug("#{ScoreRank} {ItemName} ({ItemScore})", score.rank, score.item.Name, score.item.Score);
             }
-
-            Console.WriteLine();
         }
 
     }

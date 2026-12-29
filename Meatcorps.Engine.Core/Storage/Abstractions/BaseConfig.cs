@@ -3,6 +3,8 @@ using System.Text.Json;
 using Meatcorps.Engine.Core.Enums;
 using Meatcorps.Engine.Core.Interfaces.Config;
 using Meatcorps.Engine.Core.ObjectManager;
+using Microsoft.Extensions.Logging;
+
 // ReSharper disable VirtualMemberCallInConstructor
 
 namespace Meatcorps.Engine.Core.Storage.Abstractions;
@@ -11,6 +13,7 @@ namespace Meatcorps.Engine.Core.Storage.Abstractions;
 public abstract class BaseConfig<T>: IUniversalConfig, IDisposable where T : BaseConfig<T>, new()
 {
     protected Dictionary<string, Dictionary<string, string>> SystemSettings = new();
+    protected ILogger<BaseConfig<T>> Logging;
     
     [NonSerialized]
     private Dictionary<string, ConfigValueType> _valueType = new();
@@ -21,7 +24,8 @@ public abstract class BaseConfig<T>: IUniversalConfig, IDisposable where T : Bas
     protected BaseConfig()
     {
         var fileInfo = new FileInfo("Config.json");
-        Console.WriteLine($"Trying to load: " + fileInfo.FullName);
+        Logging = LoggingService.GetLogger<BaseConfig<T>>();
+        Logging.LogDebug("Trying to load: {FullName}", fileInfo.FullName);
         if (File.Exists("Config.json"))
             SystemSettings = JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, string>>>(File.ReadAllText("Config.json")) ?? new();
         

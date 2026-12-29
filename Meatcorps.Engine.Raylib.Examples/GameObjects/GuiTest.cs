@@ -51,8 +51,6 @@ public class GuiTest : BaseGameObject
         
         _uiSettings.LoadDispatch(new Dispatcher());
         _gui = AddComponent(new GuiServiceComponent(Scene.SceneObjectManager));
-
-        //Scene.AddGameObject(new GameSettingsGameObject<GameInput>(_uiSettings, ["16:9"]));
         Scene.AddGameObject(new MainMenuGameObject<GameInput>(_uiSettings));
 
         Camera = CameraLayer.UI;
@@ -108,52 +106,9 @@ public class GuiTest : BaseGameObject
             _bgTexture.Texture, 
             new Rectangle(0,0, 640, 360), 
             new Rectangle(0,0, 640, 360), Vector2.Zero, 0, Color.Gray);
-
-        /*foreach (var rain in _rains)
-        {
-            rain.DrawFilled(new Color((byte)0, (byte)255, (byte)255, (byte)(rain.Height + 20)));
-        }*/
     }
 
     protected override void OnDispose()
     {
     }
 }
-
-/*
-if (_areYouSure)
-   {
-       _guiMenu.MenuLabel("Are you sure?");
-       if (_guiMenu.MenuItem("Yes!"))
-           Environment.Exit(0);
-       if (_guiMenu.MenuItem("Nope..."))
-       {
-           _areYouSure = false;
-           _guiMenu.Reset();
-       }
-   }
-   else
-   {
-       if (_guiMenu.MenuItem("Start"))
-           Console.WriteLine("Start");
-
-       if (_guiMenu.MenuItem("Options"))
-           Console.WriteLine("Options");
-
-       _guiMenu.MenuBoolSwitch("Achievements", ref _boolValueTest);
-       _guiMenu.MenuNormalSlider("Volume", ref _normalValueTest, playSoundBasedOnNormal: true);
-       _guiMenu.MenuNextItemIsDisabled();
-       _guiMenu.MenuIntSlider("Total players", ref _intValueTest, minValue: 1, maxValue: 4);
-       _guiMenu.MenuOptions("Difficulty", ["Easy", "Normal", "Hard"], ref _optionValueTest);
-       
-       if (_boolValueTest)
-           if (_guiMenu.MenuItem("Credits"))
-               Console.WriteLine("Credits");
-
-       if (_guiMenu.MenuItem("Exit"))
-       {
-           _areYouSure = true;
-           _guiMenu.Reset();
-       }
-   }
-*/

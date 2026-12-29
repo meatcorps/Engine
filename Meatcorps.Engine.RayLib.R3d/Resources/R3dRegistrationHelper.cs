@@ -1,6 +1,7 @@
 using Meatcorps.Engine.Core.ObjectManager;
 using Meatcorps.Engine.LifeCycle.Interfaces;
 using Meatcorps.Engine.RayLib.Interfaces;
+using Microsoft.Extensions.Logging;
 
 namespace Meatcorps.Engine.RayLib.R3d.Resources;
 
@@ -30,9 +31,9 @@ public static class R3dRegistrationHelper
             
             if (file.EndsWith(".glb", StringComparison.OrdinalIgnoreCase))
                 type = R3dImportResource.Register(file);
-            
+
             if (type != null)
-                Console.WriteLine($"AUTO REGISTERED: ({type.GetType().Name}) {file}");
+                GlobalObjectManager.ObjectManager.Get<ILogger>()!.LogInformation("AUTO REGISTERED: ({Type}) {File}", type.GetType().Name, file);
         }
     }
 }

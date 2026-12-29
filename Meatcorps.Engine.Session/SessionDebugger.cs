@@ -1,6 +1,8 @@
+using Meatcorps.Engine.Core.ObjectManager;
 using Meatcorps.Engine.Session.Data;
 using Meatcorps.Engine.Session.Interfaces;
 using Meatcorps.Engine.Session.ValueTypes;
+using Microsoft.Extensions.Logging;
 
 namespace Meatcorps.Engine.Session;
 
@@ -8,23 +10,30 @@ public class SessionDebugger<TEnumSession, TEnumPlater>: ISessionTracker<TEnumSe
     where TEnumSession : Enum 
     where TEnumPlater : Enum
 {
+    private readonly ILogger<SessionDebugger<TEnumSession, TEnumPlater>> _logger;
+
+    public SessionDebugger()
+    {
+        _logger = LoggingService.GetLogger<SessionDebugger<TEnumSession, TEnumPlater>>();
+    }
+    
     public void SessionStarted(SessionSet<TEnumSession, TEnumPlater> session)
     {
-        Console.WriteLine("Session Started");
+        _logger.LogDebug("Session Started");
     }
 
     public void SessionEnded(SessionSet<TEnumSession, TEnumPlater> session)
     {
-        Console.WriteLine("Session Ended");
+        _logger.LogDebug("Session Ended");
     }
 
     public void PlayerJoined(SessionDataBag<TEnumSession> session, SessionDataBag<TEnumPlater> player, int totalPlayers)
     {
-        Console.WriteLine($"{player.Get<string>(PlayerDefaultTypes.PlayerName)} Joined!");
+        _logger.LogDebug("{Get} Joined!", player.Get<string>(PlayerDefaultTypes.PlayerName));
     }
 
     public void PlayerLeft(SessionDataBag<TEnumSession> session, SessionDataBag<TEnumPlater> player)
     {
-        Console.WriteLine($"{player.Get<string>(PlayerDefaultTypes.PlayerName)} Leaved!");
+        _logger.LogDebug("{Get} Leaved!", player.Get<string>(PlayerDefaultTypes.PlayerName));
     }
 }

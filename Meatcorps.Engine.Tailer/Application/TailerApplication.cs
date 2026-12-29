@@ -136,7 +136,6 @@ public sealed class TailerApplication : DockPanel, IDisposable
     {
         if (_pendingLine is int line && _cod.Document.LineCount >= line)
         {
-            Console.WriteLine(line);
             _cod.GoToLine(line);
             _pendingLine = null;
         }

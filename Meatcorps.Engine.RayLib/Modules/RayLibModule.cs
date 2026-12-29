@@ -34,7 +34,8 @@ public class RayLibModule
     private HostConfig _hostConfig = new HostConfig();
     private string _title = "Meatcorps Engine";
     private List<(string, IRenderTargetStrategyRenderer)> _debugRenderTargets = new List<(string, IRenderTargetStrategyRenderer)>();
-
+    private bool _useRaylibLog = true;
+    
     public RayLibModule()
     {
         GlobalObjectManager.ObjectManager.Register(new Dispatcher());
@@ -60,6 +61,12 @@ public class RayLibModule
     public static RayLibModule Setup()
     {
         return new RayLibModule();
+    }
+    
+    public RayLibModule UseRaylibLog(bool useRaylibLog)
+    {
+        _useRaylibLog = useRaylibLog;
+        return this;
     }
 
     public RayLibModule SetInitialSize(int width, int height)
@@ -232,6 +239,9 @@ public class RayLibModule
 
     public PrimaryLifeCycleTaskWatcher Run()
     {
+        if (_useRaylibLog)
+            GlobalObjectManager.ObjectManager.Register(new RaylibLog());
+        
         // Backwards compatibility
         GlobalObjectManager.ObjectManager.Register<ICamera>(
             GlobalObjectManager.ObjectManager.Get<IRenderTargetStrategy>()!.Camera!);

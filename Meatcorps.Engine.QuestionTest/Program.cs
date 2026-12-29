@@ -12,6 +12,7 @@ using Meatcorps.Engine.Logging.Module;
 using Meatcorps.Engine.MQTT;
 using Meatcorps.Engine.MQTT.Modules;
 using Meatcorps.Engine.QuestionTest;
+using Microsoft.Extensions.Logging;
 
 LoggingModule.Load();
 var serverApplication = new ServerApplication();
@@ -19,6 +20,8 @@ var simpleGameLoop = new SimpleGameLoop();
 CoreModule.Load();
 GlobalObjectManager.ObjectManager.Register(simpleGameLoop);
 GameConfig<GameSettings>.Create();
+
+var logger = LoggingService.GetLogger<Program>();
 
 var mqtt = MQTTModule.Load();
 mqtt.RegisterComplexObject(ArcadeEndpointTopics.QUESTION, false, true, new ArcadeQuestion(), false);
@@ -32,7 +35,7 @@ GlobalObjectManager.ObjectManager.Add<IBackgroundService>(GlobalObjectManager.Ob
 
 questionService.Responses.Subscribe(response =>
 {
-    Console.WriteLine("Received response " + response.From + ": " + response.Message);
+    logger.LogInformation("Received response {From}: {Message}", response.From, response.Message);
 });
 
 simpleGameLoop.Start();
@@ -41,13 +44,13 @@ while (!GlobalObjectManager.ObjectManager.Get<MQTTClient>()!.IsConnected)
 {
     if (!serverApplication.Running)
         break;
-    Console.WriteLine("Waiting for MQTT to connect...");
+    logger.LogInformation("Waiting for MQTT to connect...");
     await Task.Delay(100);
 }
 
 if (serverApplication.Running)
 {
-    Console.WriteLine("Asking the question!");
+    logger.LogInformation("Asking the question!");
     questionService.AskQuestion("NOG 15 MINUTEN!!!", 1, 30000, "Jason", "Hum");
 }
 

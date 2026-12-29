@@ -1,5 +1,7 @@
 using Meatcorps.Engine.Core.Interfaces.Hardware;
+using Meatcorps.Engine.Core.ObjectManager;
 using Meatcorps.Engine.Hardware.ArduinoController.Utilities;
+using Microsoft.Extensions.Logging;
 using RJCP.IO.Ports;
 
 namespace Meatcorps.Engine.Hardware.ArduinoController.ArduinoController;
@@ -7,6 +9,12 @@ namespace Meatcorps.Engine.Hardware.ArduinoController.ArduinoController;
 public class RjcpSerialPort : ISerialPort
 {
     private SerialPortStream? _serialPort;
+    private readonly ILogger<RjcpSerialPort> _logger;
+
+    public RjcpSerialPort()
+    {
+        _logger = LoggingService.GetLogger<RjcpSerialPort>();
+    }
     
     public void Open(string portName)
     {
@@ -23,7 +31,7 @@ public class RjcpSerialPort : ISerialPort
             _serialPort.Open();
         } catch (Exception e)
         {
-            Console.WriteLine(e);
+            _logger.LogError(e, "Error opening serial port");
         }
     }
 
@@ -36,7 +44,7 @@ public class RjcpSerialPort : ISerialPort
             _serialPort?.Open();
         } catch (Exception e)
         {
-            Console.WriteLine(e);
+            _logger.LogError(e, "Error reconnecting serial port");
         }
     }
 

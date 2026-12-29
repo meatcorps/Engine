@@ -1,15 +1,23 @@
+using Meatcorps.Engine.Core.ObjectManager;
 using Meatcorps.Engine.Ecs.Components;
 using Meatcorps.Engine.Ecs.Data;
 using Meatcorps.Engine.Ecs.Data.Collections;
 using Meatcorps.Engine.Ecs.Extensions;
 using Meatcorps.Engine.Ecs.Services;
 using MessagePack;
+using Microsoft.Extensions.Logging;
 
 namespace Meatcorps.Engine.Ecs.Persistence.Serializers;
 
 public class EntityComponentSerializer: ISerializeDeserialize
 {
+    private readonly ILogger<EntityComponentSerializer> _logger;
     public int Priority => 1;
+
+    public EntityComponentSerializer()
+    {
+        _logger = LoggingService.GetLogger<EntityComponentSerializer>();
+    }
     
     public void Serialize(EcsWorld world, Stream stream)
     {
@@ -19,8 +27,6 @@ public class EntityComponentSerializer: ISerializeDeserialize
                 continue;
 
             MessagePackSerializer.Typeless.Serialize(stream, new EntityDataStart { Id = entity });
-            var ent = new EcsEntity(world.Id, entity);
-            Console.WriteLine(ent.DebugInfo());
             world.Registry.EntityComponents.ComponentSparseSet[entity].GetAllFlags(id =>
             {
                 var type = EcsComponentRegistry.GetComponentUnsafe(id);
@@ -61,8 +67,7 @@ public class EntityComponentSerializer: ISerializeDeserialize
             } 
             catch (Exception e)
             {
-                var type2 = EcsComponentRegistry.GetComponentUnsafe(componentType);
-                Console.WriteLine($"Error setting component {type} on entity {start.Id}: {e}");
+                _logger.LogError(e,"Error setting component {EcsComponentType} on entity {StartId}: {Exception}", type, start.Id, e);
             }
 
             world.Registry.EntityComponents.RegistryOnOnComponentAdded(start.Id, type);

@@ -1,6 +1,7 @@
 using System.Text;
 using Meatcorps.Engine.Core.ObjectManager;
 using Meatcorps.Engine.RayLib.Interfaces;
+using Microsoft.Extensions.Logging;
 
 namespace Meatcorps.Engine.RayLib.Resources;
 
@@ -78,9 +79,11 @@ public static class AudioEnumBinder
                 res.AddMusic(value, full);
             }
         }
-        
+
         if (nonExistent.Any())
-            Console.WriteLine(string.Join('\n', nonExistent));
+        {
+            GlobalObjectManager.ObjectManager.Get<ILogger>()!.LogError("BIND ALL MUSIC Error: {Join}", string.Join('\n', nonExistent));
+        }
 
         return res;
     }

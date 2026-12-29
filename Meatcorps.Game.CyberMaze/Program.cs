@@ -19,10 +19,13 @@ using Meatcorps.Game.CyberMaze.GameEnums;
 using Meatcorps.Game.CyberMaze.Input;
 using Meatcorps.Game.CyberMaze.Resources;
 using Meatcorps.Game.CyberMaze.Scenes;
+using Microsoft.Extensions.Logging;
 using Raylib_cs;
 
 LoggingModule.Load();
 CoreModule.Load();
+
+var logger = LoggingService.GetLogger<Program>();
 
 #if DEBUG
 MeatcorpsEngineLibSettings.IsDebug = true;
@@ -34,7 +37,7 @@ var settings = GameConfig<GameSettings>.Create();
 
 if (args.Length == 0)
 {
-    Console.WriteLine("No serial port device specified. Using fallback keyboard input.");
+    logger.LogWarning("No serial port device specified. Using fallback keyboard input.");
     GameFallbackInput.Load();
 }
 else
@@ -69,7 +72,7 @@ else
 }
 
 GameSession.Load();
-Raylib.SetTraceLogLevel(TraceLogLevel.Warning);
+Raylib.SetTraceLogLevel(TraceLogLevel.Debug);
 
 GlobalObjectManager.ObjectManager.Register(GameTileRules.Create());
 

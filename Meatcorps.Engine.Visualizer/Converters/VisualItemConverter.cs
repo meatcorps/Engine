@@ -1,5 +1,7 @@
 ﻿using System.Reflection;
+using Meatcorps.Engine.Core.ObjectManager;
 using Meatcorps.Engine.Visualizer.VisualItems;
+using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
@@ -8,9 +10,11 @@ namespace Meatcorps.Engine.Visualizer.Converters;
 public class VisualItemConverter: JsonConverter<IVisualItem>
 {
     private readonly Dictionary<string, Type> _types = new Dictionary<string, Type>();
-    
+    private readonly ILogger<VisualItemConverter> _logger;
+
     public VisualItemConverter()
     {
+        _logger = LoggingService.GetLogger<VisualItemConverter>();
         var result = Assembly.GetExecutingAssembly()
             .GetTypes()
             .Where(t => typeof(IVisualItem).IsAssignableFrom(t)
@@ -41,7 +45,7 @@ public class VisualItemConverter: JsonConverter<IVisualItem>
 
         if (!_types.TryGetValue(typeName, out var type))
         {
-            Console.WriteLine("Could not find type: " + typeName);
+            _logger.LogError("Could not find type: {TypeName}", typeName);
             return null;
         }
 

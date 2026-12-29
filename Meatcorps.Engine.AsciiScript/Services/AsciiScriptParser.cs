@@ -2,6 +2,9 @@ using Meatcorps.Engine.AsciiScript.Commands;
 using Meatcorps.Engine.AsciiScript.Data;
 using Meatcorps.Engine.AsciiScript.Enums;
 using Meatcorps.Engine.AsciiScript.Interfaces;
+using Meatcorps.Engine.Core.ObjectManager;
+using Microsoft.Extensions.Logging;
+
 // ReSharper disable SuspiciousTypeConversion.Global
 
 namespace Meatcorps.Engine.AsciiScript.Services;
@@ -20,6 +23,12 @@ public class AsciiScriptParser : IDisposable
     private bool _isDisposed;
     private int _lineNumber;
     private int _runs;
+    private readonly ILogger<AsciiScriptParser> _logger;
+
+    public AsciiScriptParser()
+    {
+        _logger = LoggingService.GetLogger<AsciiScriptParser>();
+    }
     
     public AsciiScriptParser Register(Func<IAsciiScriptCommand> command)
     {
@@ -57,7 +66,7 @@ public class AsciiScriptParser : IDisposable
         if (_lineNumber < 0 || _lineNumber >= _executeCommands.Count)
             throw new Exception("Jump to line out of range");
         _lineNumber = position;
-        Console.WriteLine($"Jump to line {_lineNumber}");
+        _logger.LogDebug("Jump to line {LineNumber}", _lineNumber);
     }
     
     public void Parse(string path)
@@ -116,11 +125,11 @@ public class AsciiScriptParser : IDisposable
                     _executeCommands.Add(instance);
                     _commandParameters.Add(currentCommand);
                     accepted = true;
-                    Console.WriteLine($"Command accepted: {currentCommand.Command}({currentCommand.Type.ToString()}) On line number {currentCommand.LineNumber}");
+                    _logger.LogDebug("Command accepted: {CurrentCommandCommand}({ToString}) On line number {CurrentCommandLineNumber}", currentCommand.Command, currentCommand.Type.ToString(), currentCommand.LineNumber);
                 }
             }
             if (!accepted)
-                Console.WriteLine($"WARNING Command not accepted: {currentCommand.Command}({currentCommand.Type.ToString()}) On line number {currentCommand.LineNumber}");
+                _logger.LogWarning("WARNING Command not accepted: {CurrentCommandCommand}({ToString}) On line number {CurrentCommandLineNumber}", currentCommand.Command, currentCommand.Type.ToString(), currentCommand.LineNumber);
         }
         
         State = ScriptParserState.Running;

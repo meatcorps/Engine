@@ -78,7 +78,6 @@ public class Collectable: ResourceGameObject, ICollisionEventsFiltered
         _isCollected = true;
         LevelData.CollectiblesGone++;
         CameraManager.Shake(0.05f, 10f);
-        //Console.WriteLine(LevelData.CollectiblesGone + " / " + LevelData.CollectibleCount + " TODO " + (LevelData.CollectibleCount - LevelData.CollectiblesGone));
         if (!DemoMode)
             if (LevelData.DutchMode)
             {

@@ -1,7 +1,9 @@
 using System.Runtime.InteropServices;
+using Meatcorps.Engine.Core.ObjectManager;
 using Meatcorps.Engine.Core.Utilities;
 using Meatcorps.Engine.Hardware.Controllers.Enums;
 using Meatcorps.Engine.Hardware.Controllers.Interfaces;
+using Microsoft.Extensions.Logging;
 using Raylib_cs;
 
 namespace Meatcorps.Engine.RayLib.Input;
@@ -11,7 +13,13 @@ public class RayLibControllerDeviceManager : IControllerDeviceManager
     private readonly Dictionary<int, int> _assignedDevices = new();
     private readonly FixedTimer _checkTimer = new(1000f);
     private readonly List<RayLibControllerDevice> _devices = new();
+    private readonly ILogger<RayLibControllerDeviceManager> _logger;
 
+    public RayLibControllerDeviceManager()
+    {
+        _logger = LoggingService.GetLogger<RayLibControllerDeviceManager>();
+    }
+    
     public IControllerDevice? GetDevice(int player)
     {
         if (!_assignedDevices.TryGetValue(player, out var device))
@@ -95,7 +103,7 @@ public class RayLibControllerDeviceManager : IControllerDeviceManager
             {
                 var gamepad = Raylib.GetGamepadName(device.Id);
                 var name = Marshal.PtrToStringAnsi((IntPtr)gamepad);
-                Console.WriteLine("CONTROLLER NAME: " + name);
+                _logger.LogDebug("CONTROLLER NAME: {name}", name);
                 device.Type = ControllerType.Other;
                 
                 if (name is null)

@@ -1,5 +1,7 @@
 using System.Collections.Concurrent;
 using Meatcorps.Engine.Core.Interfaces.Hardware;
+using Meatcorps.Engine.Core.ObjectManager;
+using Microsoft.Extensions.Logging;
 
 namespace Meatcorps.Engine.Hardware.ArduinoController.ArduinoController;
 
@@ -17,7 +19,8 @@ public class ArduinoControllerCommunication : IDisposable
 
     private ButtonLightsEnum _previousButtonLights1;
     private ButtonLightsEnum _previousButtonLights2;
-    
+    private readonly ILogger<ArduinoControllerCommunication> _logger;
+
     public ArduinoControllerCommunication(string port)
     {
         //if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
@@ -26,6 +29,8 @@ public class ArduinoControllerCommunication : IDisposable
             _serialPort = new DotNetSerialPort();
         
         _serialPort.Open(port);
+        
+        _logger = LoggingService.GetLogger<ArduinoControllerCommunication>();
 
         _ = Task.Run(Read);
     }
@@ -45,7 +50,7 @@ public class ArduinoControllerCommunication : IDisposable
             {
                 if (_buttonLightsQue.TryDequeue(out var buttonLights))
                 {
-                    Console.WriteLine(BitConverter.ToInt16([(byte)buttonLights.Item1, (byte)buttonLights.Item2]));
+                    _logger.LogDebug(BitConverter.ToInt16([(byte)buttonLights.Item1, (byte)buttonLights.Item2]).ToString());
                     _serialPort.Write([(byte)buttonLights.Item1, (byte)buttonLights.Item2]);
                     await Task.Delay(10);
                 }
@@ -53,7 +58,7 @@ public class ArduinoControllerCommunication : IDisposable
             catch (Exception e)
             {
                 _serialPort.Reconnect();
-                Console.WriteLine(e);
+                _logger.LogError(e, "Something went wrong when trying writing to the serial port");
                 await Task.Delay(100);
                 continue;
             }
@@ -79,7 +84,7 @@ public class ArduinoControllerCommunication : IDisposable
             catch (Exception e)
             {
                 _serialPort.Reconnect();
-                Console.WriteLine(e);
+                _logger.LogError(e, "Something went wrong when reading the serial port");
                 await Task.Delay(100);
             }
             //await Task.Delay(2);

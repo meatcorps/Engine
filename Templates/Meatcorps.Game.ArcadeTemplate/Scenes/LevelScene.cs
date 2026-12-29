@@ -19,6 +19,7 @@ using Meatcorps.Engine.Session;
 using Meatcorps.Game.ArcadeTemplate.Data;
 using Meatcorps.Game.ArcadeTemplate.GameEnums;
 using Meatcorps.Game.ArcadeTemplate.GameObjects.Abstractions;
+using Microsoft.Extensions.Logging;
 using Raylib_cs;
 
 namespace Meatcorps.Game.ArcadeTemplate.Scenes;
@@ -39,12 +40,14 @@ public class LevelScene : BaseScene
     private SessionService<GameSessionData, GamePlayerData> _sessionService = null!;
     private int _cachedScore;
     private IPlayerCheckin _playerCheckin = null!;
+    private readonly ILogger<LevelScene> _logger;
 
     public LevelScene(string levelPath = "Assets/Level1.txt", bool demoMode = false)
     {
         _levelPath = levelPath;
         UpdateTimeMultiplier = 1f;
         DemoMode = demoMode;
+        _logger = LoggingService.GetLogger<LevelScene>();
     }
 
     protected override void OnInitialize()
@@ -78,7 +81,7 @@ public class LevelScene : BaseScene
                     if (Enum.TryParse<GameSounds>(sound, out var result))
                         _soundFxManager.Play(result);
                     else
-                        Console.WriteLine("Invalid sound " + sound);
+                        _logger.LogError("Invalid sound {Sound}", sound);
                 }))
                 .Register(() => new StringVariableCommand("PLAYSONG", sound =>
                 {
@@ -86,7 +89,7 @@ public class LevelScene : BaseScene
                     if (Enum.TryParse<GameMusic>(sound, out var result))
                         _musicManager.Play(result);
                     else
-                        Console.WriteLine("Invalid music " + sound);
+                        _logger.LogError("Invalid music {Sound}", sound);
                 }))
                 .Register(() => new StringVariableCommand("PAUSESONG", _ =>
                 {
@@ -189,7 +192,7 @@ public class LevelScene : BaseScene
 
             foreach (var player in _players)
             {
-                Console.WriteLine(player.PlayerId);
+                _logger.LogDebug(player.PlayerId.ToString());
                 //TODO: Your game object 
                 //AddGameObject(player.YourPlayerObject);
             }

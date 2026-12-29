@@ -1,7 +1,9 @@
 using System.Text;
+using Meatcorps.Engine.Core.ObjectManager;
 using Meatcorps.Engine.Ecs.Components;
 using Meatcorps.Engine.Ecs.Data;
 using Meatcorps.Engine.Ecs.Services;
+using Microsoft.Extensions.Logging;
 
 namespace Meatcorps.Engine.Ecs.Extensions;
 
@@ -39,7 +41,7 @@ public static class EntityExtensions
         }
         catch (Exception ex)
         {
-            Console.WriteLine(ex);
+            GlobalObjectManager.ObjectManager.Get<ILogger>()!.LogError(ex, "Entity debuginfo error");
         }
 
         return sb.ToString();

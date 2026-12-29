@@ -3,6 +3,7 @@ using Meatcorps.Engine.Arcade.Enums;
 using Meatcorps.Engine.Arcade.Interfaces;
 using Meatcorps.Engine.Core.Interfaces.Services;
 using Meatcorps.Engine.Core.ObjectManager;
+using Microsoft.Extensions.Logging;
 
 namespace Meatcorps.Engine.Arcade;
 
@@ -16,6 +17,8 @@ public class FallbackArcadeSystem: IArcadePointsMutator, IPlayerCheckin, IBackgr
     private readonly List<ArcadePlayer> _players = new();
     private readonly Queue<ArcadePlayer> _playerQueue = new();
     private readonly int _nextPlayer = 1;
+    private readonly ILogger<FallbackArcadeSystem> _logging;
+
     public void SetTotalPlayerSessions(int total)
     {
         //
@@ -41,6 +44,8 @@ public class FallbackArcadeSystem: IArcadePointsMutator, IPlayerCheckin, IBackgr
                 Name = $"Player {_nextPlayer++}",
                 Points = startingPoints
             });
+
+        _logging = LoggingService.GetLogger<FallbackArcadeSystem>();
     }
 
 
@@ -65,7 +70,7 @@ public class FallbackArcadeSystem: IArcadePointsMutator, IPlayerCheckin, IBackgr
         if (current!.Points < points)
             return false;
         
-        Console.WriteLine("DEDUCTING POINTS: " + points + " TO: " + current.Name + " CURRENT: " + current.Points);
+        _logging.LogInformation("DEDUCTING POINTS: {Points} TO: {Name} CURRENT: {CurrentPoints}", points, current.Name, current.Points);
         current.Points -= points;
         return true;
     }
@@ -74,7 +79,7 @@ public class FallbackArcadeSystem: IArcadePointsMutator, IPlayerCheckin, IBackgr
     {
         if (!TryGetPlayer(player, out var current))
             return;
-        Console.WriteLine("SUBMITTING POINTS: " + points + " TO: " + current!.Name + " CURRENT: " + current.Points);
+        _logging.LogInformation("SUBMITTING POINTS: {Points} TO: {Name} CURRENT: {CurrentPoints}", points, current!.Name, current.Points);
         current.Points += points;
     }
 

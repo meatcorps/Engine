@@ -15,6 +15,7 @@ using Meatcorps.Game.ArcadeTemplate.GameEnums;
 using Meatcorps.Game.ArcadeTemplate.Input;
 using Meatcorps.Game.ArcadeTemplate.Resources;
 using Meatcorps.Game.ArcadeTemplate.Scenes;
+using Microsoft.Extensions.Logging;
 using Raylib_cs;
 
 LoggingModule.Load();
@@ -22,10 +23,11 @@ CoreModule.Load();
 HighScoreModule.Load();
 
 var settings = GameConfig<GameSettings>.Create();
+var logger = LoggingService.GetLogger<Program>();
 
 if (args.Length == 0)
 {
-    Console.WriteLine("No serial port device specified. Using fallback keyboard input.");
+    logger.LogWarning("No serial port device specified. Using fallback keyboard input.");
     GameFallbackInput.Load();
 }
 else

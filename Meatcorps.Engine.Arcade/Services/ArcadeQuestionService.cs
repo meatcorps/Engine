@@ -8,6 +8,7 @@ using Meatcorps.Engine.Core.ObjectManager;
 using Meatcorps.Engine.Core.Utilities;
 using Meatcorps.Engine.MQTT.Enums;
 using Meatcorps.Engine.Signals.Data;
+using Microsoft.Extensions.Logging;
 
 namespace Meatcorps.Engine.Arcade.Services;
 
@@ -25,7 +26,8 @@ public class ArcadeQuestionService: IBackgroundService, IDisposable
     private readonly FixedTimer _pushTimer = new FixedTimer(1000);
     private readonly SignalValue<ArcadeResponse, MQTTGroup> _questionResponse;
     private readonly HashSet<string> _answeredQuestions = new();
-    
+    private readonly ILogger<ArcadeQuestionService> _logger;
+
     public ArcadeQuestionService()
     {
         _questionTracker = new SignalValue<ArcadeQuestion, MQTTGroup>(MQTTGroup.Exchange, ArcadeEndpointTopics.QUESTION,
@@ -33,16 +35,17 @@ public class ArcadeQuestionService: IBackgroundService, IDisposable
         _questionResponse =
             new SignalValue<ArcadeResponse, MQTTGroup>(MQTTGroup.Exchange, ArcadeEndpointTopics.QUESTIONRESPONSE);
         _playerCheckin = GlobalObjectManager.ObjectManager.Get<IPlayerCheckin>()!;
+        _logger = LoggingService.GetLogger<ArcadeQuestionService>();
         
         _questionResponse.ValueChanged += value =>
         {
-            Console.Write("Incoming response: " + value.Id + " from " + value.From + " for question " + value.QuestionId + " with answer: " + value.Message + "");
+            _logger.LogDebug("Incoming response: " + value.Id + " from " + value.From + " for question " + value.QuestionId + " with answer: " + value.Message + "");
             if (!_answeredQuestions.Add(value.Id))
             {
-                Console.WriteLine(" [BLOCKED]");
+                _logger.LogDebug(" [BLOCKED]");
                 return;
             }
-            Console.WriteLine(" [ACCEPTED]");
+            _logger.LogDebug(" [ACCEPTED]");
 
             _responseSubject.OnNext(value);
             
@@ -61,7 +64,7 @@ public class ArcadeQuestionService: IBackgroundService, IDisposable
             if (_playerCheckin.IsPlayerCheckedIn(i + 1, out var name))
                 ignorePlayers.Add(name);
         }
-        Console.WriteLine("Push question: " + question);
+        _logger.LogDebug("Push question: {question}", question);
         _questionTracker.Value = new ArcadeQuestion
         {
              Answers = answers.ToList(),
@@ -94,7 +97,7 @@ public class ArcadeQuestionService: IBackgroundService, IDisposable
         if (_pushTimer.Output && _isQuestioning)
         {
             _questionTracker.Push();
-            Console.WriteLine("Pushed question " + _questionTracker.Value.Question + "|" + _timer.TimeRemaining + " milliseconds left");
+            _logger.LogDebug("Pushed question {question}|{timeRemaining} milliseconds left", _questionTracker.Value.Question, _timer.TimeRemaining);
         }
 
         if (_timer.Output)

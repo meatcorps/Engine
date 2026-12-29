@@ -1,12 +1,20 @@
 using System.IO.Ports;
 using Meatcorps.Engine.Core.Interfaces.Hardware;
+using Meatcorps.Engine.Core.ObjectManager;
 using Meatcorps.Engine.Hardware.ArduinoController.Utilities;
+using Microsoft.Extensions.Logging;
 
 namespace Meatcorps.Engine.Hardware.ArduinoController.ArduinoController;
 
 public class DotNetSerialPort : ISerialPort
 {
     private SerialPort? _serialPort;
+    private readonly ILogger<DotNetSerialPort> _logger;
+
+    public DotNetSerialPort()
+    {
+        _logger = LoggingService.GetLogger<DotNetSerialPort>();
+    }
     
     public void Open(string portName)
     {
@@ -16,7 +24,7 @@ public class DotNetSerialPort : ISerialPort
             _serialPort.Open();
         } catch (Exception e)
         {
-            Console.WriteLine(e);
+            _logger.LogError(e, "Unable to open serial port {PortName}", portName);
         }
     }
 
@@ -32,7 +40,7 @@ public class DotNetSerialPort : ISerialPort
             _serialPort?.Open();
         } catch (Exception e)
         {
-            Console.WriteLine(e);
+            _logger.LogError(e, "Unable to reconnect serial port");
         }
     }
 

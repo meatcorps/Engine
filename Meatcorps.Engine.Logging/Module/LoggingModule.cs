@@ -40,5 +40,7 @@ public static class LoggingModule
                 .AddSerilog(Log.Logger, dispose: true)
                 .AddConsole();
         }));
+
+        GlobalObjectManager.ObjectManager.Register<Microsoft.Extensions.Logging.ILogger>(LoggingService.GetLogger("Generic"));
     }
 }

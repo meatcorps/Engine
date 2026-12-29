@@ -3,9 +3,11 @@ using Meatcorps.Engine.Arcade.Data;
 using Meatcorps.Engine.Arcade.Enums;
 using Meatcorps.Engine.Arcade.Interfaces;
 using Meatcorps.Engine.Core.Interfaces.Services;
+using Meatcorps.Engine.Core.ObjectManager;
 using Meatcorps.Engine.Core.Utilities;
 using Meatcorps.Engine.MQTT.Enums;
 using Meatcorps.Engine.Signals.Data;
+using Microsoft.Extensions.Logging;
 
 namespace Meatcorps.Engine.Arcade;
 
@@ -19,7 +21,8 @@ public sealed class ArcadeGameSystem: IPlayerCheckin, IArcadePointsMutator, IBac
     private readonly SignalValue<ArcadePlayer, MQTTGroup> _playerSignalOut;
     private readonly FixedTimer _pushTimer = new FixedTimer(1000);
     private int _sessionTotalPlayers = 1;
-    
+    private readonly ILogger<ArcadeGameSystem> _logging;
+
     public void SetTotalPlayerSessions(int total)
     {
         _sessionTotalPlayers = total;
@@ -34,6 +37,7 @@ public sealed class ArcadeGameSystem: IPlayerCheckin, IArcadePointsMutator, IBac
         _playerSignalIn = new SignalValue<ArcadePlayer, MQTTGroup>(MQTTGroup.Exchange, ArcadeEndpointTopics.GAMESESSION_SIGNIN_AND_UPDATE);
         _playerSignalOut = new SignalValue<ArcadePlayer, MQTTGroup>(MQTTGroup.Exchange, ArcadeEndpointTopics.GAMESESSION_SIGNOUT);
         _playerSignalIn.ValueChanged += PlayerSignedIn;
+        _logging = LoggingService.GetLogger<ArcadeGameSystem>();
     }
 
     private void PlayerSignedIn(ArcadePlayer player)
@@ -41,7 +45,7 @@ public sealed class ArcadeGameSystem: IPlayerCheckin, IArcadePointsMutator, IBac
         // To many players kick the last one out no money penality of-course
         if (_players.Count >= _sessionTotalPlayers && player.CurrentGame == Game.Code && _players.All(x => x.Id != player.Id))
         {
-            Console.WriteLine("KICKING PLAYER: " + player.Name);
+            _logging.LogInformation("KICKING PLAYER: {name}", player.Name);
             _playerSignalOut.Value = new ArcadePlayer
             {
                 Id = player.Id,

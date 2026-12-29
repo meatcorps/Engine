@@ -1,7 +1,9 @@
+using Meatcorps.Engine.Core.ObjectManager;
 using Meatcorps.Engine.Ecs.Components;
 using Meatcorps.Engine.Ecs.Data;
 using Meatcorps.Engine.Ecs.Services;
 using MessagePack;
+using Microsoft.Extensions.Logging;
 
 namespace Meatcorps.Engine.Ecs.Persistence;
 
@@ -9,10 +11,12 @@ public class EcsPersistenceService
 {
     private readonly MessagePackSerializerOptions _options;
     private Dictionary<string, ISerializeDeserialize> _handlers = new ();
+    private readonly ILogger<EcsPersistenceService> _logger;
     internal static EcsComponentType EcsDoNotSerializeType { get; private set; }
 
     public EcsPersistenceService(IEnumerable<ISerializeDeserialize> handlers, MessagePackSerializerOptions options)
     {
+        _logger = LoggingService.GetLogger<EcsPersistenceService>();
         EcsDoNotSerializeType = EcsComponentRegistry.GetOrRegisterComponentType<EcsDoNotSerialize>();
         _options = options;
         foreach (var handler in handlers)
@@ -33,7 +37,7 @@ public class EcsPersistenceService
     
     public void SaveWorld(EcsWorld world, Stream stream)
     {
-        Console.WriteLine("Saving world " + world.Id);
+        _logger.LogInformation("Saving world {Id}", world.Id);
         foreach (var handler in _handlers.Values.OrderBy(x => x.Priority))
         {
             MessagePackSerializer.Typeless.Serialize(stream, new SerializerStart { Type = handler.GetType().Name });
@@ -49,14 +53,14 @@ public class EcsPersistenceService
         ISerializeDeserialize? handler = null;
         using var streamReader = new MessagePackStreamReader(stream);
         var obj = new object();
-        Console.WriteLine("Loading world " + world.Id);
+        _logger.LogInformation("Loading world {Id}", world.Id);
         while (await streamReader.ReadAsync(CancellationToken.None) is { } msgpack)
         {
             var data = MessagePackSerializer.Typeless.Deserialize(msgpack);
             if (data is SerializerStart start)
             {
                 _handlers.TryGetValue(start.Type, out handler);
-                Console.WriteLine($"Loading {start.Type} handler " + (handler is not null ? "OK" : "FAILED"));
+                _logger.LogInformation("Loading {Type} handler {Handler}", start.Type, handler is not null ? "OK" : "FAILED");
                 obj = new object();
                 continue;
             }

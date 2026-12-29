@@ -7,10 +7,13 @@ using Meatcorps.Engine.MQTT.Enums;
 using Meatcorps.Engine.MQTT.Modules;
 using Meatcorps.Engine.MQTTTest;
 using Meatcorps.Engine.Signals.Data;
+using Microsoft.Extensions.Logging;
 
 LoggingModule.Load();
 CoreModule.Load();
 BasicConfig.Load();
+
+var logger = LoggingService.GetLogger<Program>();
 
 MQTTModule.Load()
     .RegisterComplexObject("arcade/test", true, false, new TestObject
@@ -21,9 +24,9 @@ MQTTModule.Load()
     .Create();
 
 var obj = new SignalValue<TestObject, MQTTGroup>(MQTTGroup.Exchange, "arcade/test");
-Console.WriteLine("Start value: " + obj.Value.Test);
-obj.ValueChanged += (value) => Console.WriteLine("ValueChanged! " + value.Test);
-obj.IncomingValue += (value) => Console.WriteLine("Incoming! " + value.Test);
+logger.LogInformation("Start value: {Data}", obj.Value.Test);
+obj.ValueChanged += (value) => logger.LogInformation("ValueChanged! {Data}", value.Test);
+obj.IncomingValue += (value) => logger.LogInformation("Incoming! {Data}", value.Test);
 var running = true;
 
 Console.CancelKeyPress += (_, _) =>
@@ -41,22 +44,22 @@ AppDomain.CurrentDomain.ProcessExit += (_, _) =>
     running = false;
 };
 
-Console.WriteLine("Added hallow!");
+logger.LogInformation("Added hallow!");
 obj.Value.List.Add("Hellow!");
 await Task.Delay(2000);
 obj.Value.List.Add("Hellow3!");
 await Task.Delay(2000);
 obj.Value.List.Add("Hellow4!");
-Console.WriteLine("Added!");
+logger.LogInformation("Added!");
 await Task.Delay(2000);
 obj.Push();
-Console.WriteLine("Pushed!");
+logger.LogInformation("Pushed!");
 while (running)
 {
     if (obj.Value != null)
-        Console.WriteLine(">" + obj.Value.Test);
+        logger.LogInformation(">" + obj.Value.Test);
     else
-        Console.WriteLine("> Empty value.");
+        logger.LogInformation("> Empty value.");
     await Task.Delay(1000);
 }
 

@@ -1,5 +1,7 @@
 using System.Collections;
 using Meatcorps.Engine.Core.Settings;
+using Microsoft.Extensions.Logging;
+
 // ReSharper disable MemberHidesStaticFromOuterClass
 
 namespace Meatcorps.Engine.Core.ObjectManager;
@@ -13,7 +15,7 @@ public class ObjectManager : IDisposable
 {
     private readonly Dictionary<(Type, string), object> _registry = new();
     private bool _disposed;
-
+    
     /// <summary>
     /// Registers a single instance under type <typeparamref name="T"/> and the given tag.
     /// Overwrites any existing registration for the same type and tag.
@@ -221,7 +223,7 @@ public class ObjectManager : IDisposable
         _registry.Clear();
     }
 
-    private static void TryDisposeOnce(object? instance, HashSet<object> disposed)
+    private void TryDisposeOnce(object? instance, HashSet<object> disposed)
     {
         if (instance is null) return;
         if (ReferenceEquals(instance, /* this */ null)) { /* keep your existing 'value != this' if needed */ }
@@ -235,7 +237,7 @@ public class ObjectManager : IDisposable
             catch (Exception)
             {
                 if (MeatcorpsEngineLibSettings.IsDebug)
-                    Console.WriteLine(instance.GetType().FullName);
+                    GlobalObjectManager.ObjectManager.Get<ILogger>()!.LogError("TryDisposeOnce: {FullName}", instance.GetType().FullName);
                 throw;
                 /* optional: log; never throw during shutdown */
             }

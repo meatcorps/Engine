@@ -187,7 +187,6 @@ public struct TweenStackEntry
 
         var normal = Tween.Clamp01((globalNormal - NormalOffset) / NormalDuration);
         value = Mutator(normal, from, to);
-        //Console.WriteLine($"globalNormal: {globalNormal} NormalOffset: {NormalOffset} NormalDuration: {NormalDuration} Normal: {normal}: {from}->{to}={value}");
         return true;
     }
 }

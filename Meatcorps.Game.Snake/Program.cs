@@ -16,17 +16,20 @@ using Meatcorps.Game.Snake.Data;
 using Meatcorps.Game.Snake.Input;
 using Meatcorps.Game.Snake.Resources;
 using Meatcorps.Game.Snake.Scenes;
+using Microsoft.Extensions.Logging;
 using Raylib_cs;
 
 LoggingModule.Load();
 CoreModule.Load();
 HighScoreModule.Load();
 
+var logger = LoggingService.GetLogger<Program>();
+
 var settings = GameConfig<SnakeSettings>.Create();
 
 if (args.Length == 0)
 {
-    Console.WriteLine("No serial port device specified. Using fallback keyboard input.");
+    logger.LogWarning("No serial port device specified. Using fallback keyboard input.");
     SnakeFallbackInput.Load();
 }
 else

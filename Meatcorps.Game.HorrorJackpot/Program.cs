@@ -17,17 +17,20 @@ using Meatcorps.Game.HorrorJackpot.GameEnums;
 using Meatcorps.Game.HorrorJackpot.Input;
 using Meatcorps.Game.HorrorJackpot.Resources;
 using Meatcorps.Game.HorrorJackpot.Scenes;
+using Microsoft.Extensions.Logging;
 using Raylib_cs;
 
 LoggingModule.Load();
 CoreModule.Load();
 HighScoreModule.Load();
 
+var logger = LoggingService.GetLogger<Program>();
+
 var settings = GameConfig<GameSettings>.Create();
 
 if (args.Length == 0)
 {
-    Console.WriteLine("No serial port device specified. Using fallback keyboard input.");
+    logger.LogWarning("No serial port device specified. Using fallback keyboard input.");
     GameFallbackInput.Load();
 }
 else

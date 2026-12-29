@@ -1,7 +1,16 @@
 ﻿using System.Runtime.Loader;
+using Meatcorps.Engine.Core.Modules;
+using Meatcorps.Engine.Core.ObjectManager;
 using Meatcorps.Engine.Hardware.ArduinoController.ArduinoController;
+using Meatcorps.Engine.Logging.Module;
+using Microsoft.Extensions.Logging;
+
 // ReSharper disable RedundantAssignment
 
+LoggingModule.Load();
+CoreModule.Load();
+
+var logger = LoggingService.GetLogger<Program>();
 var running = true;
 
 Console.CancelKeyPress += (_, _) =>
@@ -27,15 +36,14 @@ while (running)
 {
     if (previousState1 != controller.ControllerState1 || previousState2 != controller.ControllerState2)
     {
-        Console.Write("INPUT ENABLED: ");
+        logger.LogInformation("INPUT ENABLED: ");
         foreach (var type in Enum.GetValues<ControllerInputEnum>())
         {
             if (controller.ControllerState1.HasFlag(type))
-                Console.Write("1:" + type.ToString() + " ");
+                logger.LogInformation("1: {Type} ", type.ToString());
             if (controller.ControllerState2.HasFlag(type))
-                Console.Write("2:" + type.ToString() + " ");
+                logger.LogInformation("2: {Type} ", type.ToString());
         }
-        Console.WriteLine();
 
         setLights(out var lightState1, controller.ControllerState1, [
             ControllerInputEnum.Button1,
@@ -71,15 +79,14 @@ while (running)
         ]);
         controller.SetButtonLights(lightState1, lightState2);
         
-        Console.Write("LIGHT ENABLED: ");
+        logger.LogInformation("LIGHT ENABLED: ");
         foreach (var type in Enum.GetValues<ButtonLightsEnum>())
         {
             if (lightState1.HasFlag(type))
-                Console.Write("1:" + type.ToString() + " ");
+                logger.LogInformation("1: {Type} ", type.ToString());
             if (lightState2.HasFlag(type))
-                Console.Write("2:" + type.ToString() + " ");
+                logger.LogInformation("2: {Type} ", type.ToString());
         }
-        Console.WriteLine();
     }
     
     previousState1 = controller.ControllerState1;
@@ -87,7 +94,7 @@ while (running)
     
     await Task.Delay(10);
 }
-Console.WriteLine("Hello, World!");
+logger.LogInformation("Hello, World!");
 return;
 
 void setLights(out ButtonLightsEnum state, ControllerInputEnum input, Enum[] targets, Enum[] mapsTo)

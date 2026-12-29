@@ -32,6 +32,7 @@ using Meatcorps.Game.CyberMaze.GameEnums;
 using Meatcorps.Game.CyberMaze.GameObjects;
 using Meatcorps.Game.CyberMaze.GameObjects.Abstractions;
 using Meatcorps.Game.CyberMaze.GameObjects.GhostManagers;
+using Microsoft.Extensions.Logging;
 using Raylib_cs;
 
 namespace Meatcorps.Game.CyberMaze.Scenes;
@@ -58,12 +59,14 @@ public class LevelScene : BaseScene
     private CameraControllerGameObject _cameraManager = null!;
     private string _nextLevel = "";
     private DefaultGuiSettings<GameInput, GameSounds>? _guiSettings;
+    private readonly ILogger<LevelScene> _logger;
 
     public LevelScene(string levelPath = "Assets/Level1.txt", bool demoMode = false)
     {
         _levelPath = levelPath;
         UpdateTimeMultiplier = 1f;
         DemoMode = demoMode;
+        _logger = LoggingService.GetLogger<LevelScene>();
     }
 
     protected override void OnInitialize()
@@ -120,14 +123,14 @@ public class LevelScene : BaseScene
                     if (Enum.TryParse<GameSounds>(sound, out var result))
                         _soundFxManager.Play(result);
                     else
-                        Console.WriteLine("Invalid sound " + sound);
+                        _logger.LogError("Invalid sound {sound}", sound);
                 }))
                 .Register(() => new StringVariableCommand("PLAYSONG", sound =>
                 {
                     if (Enum.TryParse<GameMusic>(sound, out var result))
                         _musicManager.Play(result);
                     else
-                        Console.WriteLine("Invalid music " + sound);
+                        _logger.LogError("Invalid music {sound}", sound);
                 }))
                 .Register(() => new StringVariableCommand("PAUSESONG", _ => { _musicManager.Pause(); }))
                 .Register(() => new StringVariableCommand("RESUMESONG", _ => { _musicManager.Resume(); }))

@@ -3,9 +3,11 @@ using System.Reactive;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using System.Text.Json;
+using Meatcorps.Engine.Core.ObjectManager;
 using Meatcorps.Engine.MQTT.Enums;
 using Meatcorps.Engine.MQTT.Interfaces;
 using Meatcorps.Engine.Signals.Abstractions;
+using Microsoft.Extensions.Logging;
 
 namespace Meatcorps.Engine.MQTT.Services;
 
@@ -18,11 +20,13 @@ public class MQTTSignalValueEvent: BaseSignalValueEvent<MQTTGroup>
     private readonly Dictionary<string, bool> _onlyRead = new();
     private readonly Dictionary<string, bool> _onlyWrite = new();
     private readonly List<string> _handledMessages = new();
-    
+    private readonly ILogger<MQTTSignalValueEvent> _logger;
+
     public MQTTSignalValueEvent(MQTTClient client)
     {
         _client = client;
         _client.Connected.Subscribe(SubscribeToTopics, AliveToken);
+        _logger = LoggingService.GetLogger<MQTTSignalValueEvent>();
         _ = RunPublishLoopAsync();
     }
 
@@ -40,7 +44,7 @@ public class MQTTSignalValueEvent: BaseSignalValueEvent<MQTTGroup>
                     }
                     catch (Exception e)
                     {
-                        Console.WriteLine(e);
+                        _logger.LogError(e, "Something went wrong when running publish tasks");
                     }
                 }
 
@@ -88,7 +92,7 @@ public class MQTTSignalValueEvent: BaseSignalValueEvent<MQTTGroup>
                                 SetValue(toRegister.Key, data);
                             } catch (Exception e)
                             {
-                                Console.WriteLine(e);
+                                _logger.LogError(e, "Something went wrong when setting the value");
                             }
                         }, _connectionAliveToken.Token);
             }
@@ -117,7 +121,7 @@ public class MQTTSignalValueEvent: BaseSignalValueEvent<MQTTGroup>
                     }
                     catch (Exception e)
                     {
-                        Console.WriteLine(e);
+                        _logger.LogError(e, "Something went wrong when publishing the value");
                     }
                 });
             }, AliveToken);
@@ -137,7 +141,7 @@ public class MQTTSignalValueEvent: BaseSignalValueEvent<MQTTGroup>
             }
             catch (Exception e)
             {
-                Console.WriteLine(e);
+                _logger.LogError(e, "Something went wrong when force publishing the value");
             }
         });
         return this;

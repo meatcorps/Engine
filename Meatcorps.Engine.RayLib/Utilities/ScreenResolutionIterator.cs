@@ -1,3 +1,5 @@
+using Meatcorps.Engine.Core.ObjectManager;
+using Microsoft.Extensions.Logging;
 using Raylib_cs;
 
 namespace Meatcorps.Engine.RayLib.Utilities;
@@ -6,16 +8,18 @@ public class ScreenResolutionIterator
 {
     private readonly List<ScreenResolutionMode> _modeList = new ();
     private readonly string[] _ratios;
-    
+    private readonly ILogger<ScreenResolutionIterator> _logger;
+
     public ScreenResolutionIterator(string[]? ratios = null)
     {
         _ratios = ratios ?? [];
+        _logger = LoggingService.GetLogger<ScreenResolutionIterator>();
     }
 
     public void Load(int maxWidth, int maxHeight)
     {
         _modeList.Clear();
-        Console.WriteLine($"Loading modes for MAX {maxWidth}x{maxHeight}");
+        _logger.LogInformation("Loading modes for MAX {MaxWidth}x{MaxHeight}", maxWidth, maxHeight);
         var maxMode = new ScreenResolutionMode(maxWidth, maxHeight, string.Empty);
         
         foreach (var possibleMode in ParseModes())

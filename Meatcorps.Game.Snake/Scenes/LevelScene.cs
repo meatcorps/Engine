@@ -25,6 +25,7 @@ using Meatcorps.Game.Snake.GameObjects.Consumables;
 using Meatcorps.Game.Snake.GameObjects.Flies;
 using Meatcorps.Game.Snake.GameObjects.UI;
 using Meatcorps.Game.Snake.Resources;
+using Microsoft.Extensions.Logging;
 using Raylib_cs;
 
 namespace Meatcorps.Game.Snake.Scenes;
@@ -47,12 +48,15 @@ public class LevelScene : BaseScene
     private int _cachedScore;
     private IPlayerCheckin _playerCheckin = null!;
     private bool _levelReplaceMode;
+    private readonly ILogger<LevelScene> _logger;
 
     public LevelScene(string levelPath = "Assets/Level1_Easy.txt", bool demoMode = false)
     {
         _levelPath = levelPath;
         UpdateTimeMultiplier = 1f;
         DemoMode = demoMode;
+        
+        _logger = LoggingService.GetLogger<LevelScene>();
     }
 
     protected override void OnInitialize()
@@ -112,7 +116,7 @@ public class LevelScene : BaseScene
                     if (Enum.TryParse<SnakeSounds>(sound, out var result))
                         _soundFxManager.Play(result);
                     else
-                        Console.WriteLine("Invalid sound " + sound);
+                        _logger.LogError("Invalid sound {sound}", sound);
                 }))
                 .Register(IAsciiScriptCommand () => new StringVariableCommand("PLAYSONG", void (sound) =>
                 {
@@ -120,7 +124,7 @@ public class LevelScene : BaseScene
                     if (Enum.TryParse<SnakeMusic>(sound, out var result))
                         _musicManager.Play(result);
                     else
-                        Console.WriteLine("Invalid music " + sound);
+                        _logger.LogError("Invalid music {sound}", sound);
                 }))
                 .Register(IAsciiScriptCommand () => new StringVariableCommand("PAUSESONG", void (_) =>
                 {

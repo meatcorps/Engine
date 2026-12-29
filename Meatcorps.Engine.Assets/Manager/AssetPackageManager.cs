@@ -2,6 +2,8 @@
 using System.Text;
 using Meatcorps.Engine.Assets.Data;
 using Meatcorps.Engine.Core.Interfaces.Security;
+using Meatcorps.Engine.Core.ObjectManager;
+using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 
 namespace Meatcorps.Engine.Assets.Manager;
@@ -11,19 +13,21 @@ public class AssetPackageManager
     private readonly string _path;
     private readonly IEncryptDecryptSink _sink;
     private AssetMapData _map = null!;
+    private readonly ILogger<AssetPackageManager> _logger;
     private const int FIRST_CHUCK_SIZE = 256;
 
     public AssetPackageManager(string path, IEncryptDecryptSink sink)
     {
         _path = path;
         _sink = sink;
+        _logger = LoggingService.GetLogger<AssetPackageManager>();
     }
 
     public void Load()
     {
         if (!File.Exists(_path))
         {
-            Console.WriteLine($"File {_path} doesn't exist");
+            _logger.LogError("File {Path} doesn't exist", _path);
             return;
         }
 
@@ -93,7 +97,7 @@ public class AssetPackageManager
 
         data = LoadBytes((int)item.Position, (int)item.Length, (int)item.PlainLength);
         stopwatch.Stop();
-        Console.WriteLine("Loaded " + path + " in " + stopwatch.ElapsedMilliseconds + " ms");
+        _logger.LogDebug("Loaded " + path + " in " + stopwatch.ElapsedMilliseconds + " ms");
         return true;
     }
 

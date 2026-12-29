@@ -17,17 +17,20 @@ using Meatcorps.Game.KillTheSkulls.GameEnums;
 using Meatcorps.Game.KillTheSkulls.Input;
 using Meatcorps.Game.KillTheSkulls.Resources;
 using Meatcorps.Game.KillTheSkulls.Scenes;
+using Microsoft.Extensions.Logging;
 using Raylib_cs;
 
 LoggingModule.Load();
 CoreModule.Load();
 HighScoreModule.Load();
 
+var logger = LoggingService.GetLogger<Program>();
+
 var settings = GameConfig<GameSettings>.Create();
 
 if (args.Length == 0)
 {
-    Console.WriteLine("No serial port device specified. Using fallback keyboard input.");
+    logger.LogWarning("No serial port device specified. Using fallback keyboard input.");
     GameFallbackInput.Load();
 }
 else

@@ -8,6 +8,7 @@ using Meatcorps.Engine.Jobs;
 using Meatcorps.Engine.LifeCycle.Interfaces;
 using Meatcorps.Engine.RayLib.Audio;
 using Meatcorps.Engine.RayLib.Interfaces;
+using Microsoft.Extensions.Logging;
 
 namespace Meatcorps.Engine.RayLib.Resources;
 
@@ -18,6 +19,7 @@ public class SoundFxResource<T> : IAfterInitialize, IAudioInitNeeded where T : s
     private readonly Dictionary<T, string> _sound = new();
     private float _masterVolume;
     private string _name;
+    private readonly ILogger<SoundFxResource<T>> _logger;
 
     public SoundFxResource(int poolSize = 4, string name = "SoundFx", float masterVolume = 1f)
     {
@@ -27,6 +29,8 @@ public class SoundFxResource<T> : IAfterInitialize, IAudioInitNeeded where T : s
         _masterVolume = config.GetOrDefault("Audio", "SoundFxVolume", 1f);
         if (!masterVolume.EqualsSafe(1f))
             _masterVolume = masterVolume;
+        
+        _logger = LoggingService.GetLogger<SoundFxResource<T>>();
     }
 
     public int TotalResources { get; private set; }
@@ -59,9 +63,9 @@ public class SoundFxResource<T> : IAfterInitialize, IAudioInitNeeded where T : s
 
             if (nonExisting.Any())
             {
-                Console.WriteLine("Missing sound files. Using failback " +
-                                  Path.Combine("Assets", "PlaceHolders", "sound.wav") + ": \n" +
-                                  string.Join("\n ", nonExisting));
+                _logger.LogError("Missing sound files. Using failback " +
+                        Path.Combine("Assets", "PlaceHolders", "sound.wav") + ": \n" +
+                        string.Join("\n ", nonExisting));
             }
 
             _sound.Clear();

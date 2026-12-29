@@ -4,6 +4,7 @@ using System.Reactive.Subjects;
 using System.Text;
 using Meatcorps.Engine.Core.Interfaces.Config;
 using Meatcorps.Engine.Core.ObjectManager;
+using Microsoft.Extensions.Logging;
 using MQTTnet;
 using MQTTnet.Client;
 
@@ -20,13 +21,15 @@ public class MQTTClient: IDisposable
     public IObservable<Unit> Connected => _connected.AsObservable();
     public bool IsConnected => _client.IsConnected;
     private readonly bool _verboseTrafficLogging;
-    
+    private readonly ILogger<MQTTClient> _logger;
+
     public MQTTClient(string host)
     {
         _host = host;
         var factory = new MqttFactory();
         _client = factory.CreateMqttClient();
         _verboseTrafficLogging = GlobalObjectManager.ObjectManager.Get<IUniversalConfig>()!.GetOrDefault("MQTT", "VerboseTrafficLogging", false, false);
+        _logger = LoggingService.GetLogger<MQTTClient>();
     }
 
     public async Task Connect(string username = "user", string password = "admin", int port = 1883)
@@ -43,7 +46,7 @@ public class MQTTClient: IDisposable
             var payload = Encoding.UTF8.GetString(e.ApplicationMessage.PayloadSegment);
 
             if (_verboseTrafficLogging)
-                Console.WriteLine($"MQTT INCOMING: {topic} > {payload}");
+                _logger.LogDebug("MQTT INCOMING: {Topic} > {Payload}", topic, payload);
             
             _messageReceived.OnNext(new Tuple<string, string> (item1: topic, item2: payload));
 
@@ -53,7 +56,7 @@ public class MQTTClient: IDisposable
         _client.ConnectedAsync += _ =>
         {
             if (_verboseTrafficLogging)
-                Console.WriteLine("MQTT CONNECTED!");
+                _logger.LogInformation("MQTT CONNECTED!");
 
             _connected.OnNext(Unit.Default);
             return Task.CompletedTask;
@@ -62,7 +65,7 @@ public class MQTTClient: IDisposable
         _client.DisconnectedAsync += _ =>
         { 
             if (_verboseTrafficLogging)
-                Console.WriteLine($"MQTT DISCONNECTED!");
+                _logger.LogInformation("MQTT DISCONNECTED!");
 
             return Task.CompletedTask;
         };
@@ -101,7 +104,7 @@ public class MQTTClient: IDisposable
     public async Task Publish(string topic, string payload)
     {
         if (_verboseTrafficLogging)
-            Console.WriteLine($"MQTT PUSH: {topic} > {payload}");
+            _logger.LogDebug("MQTT PUSH: {Topic} > {Payload}", topic, payload);
 
         await _client.PublishAsync(new MqttApplicationMessageBuilder()
             .WithTopic(topic)

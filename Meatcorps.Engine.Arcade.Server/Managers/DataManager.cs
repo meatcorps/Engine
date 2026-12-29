@@ -6,6 +6,7 @@ using Meatcorps.Engine.Core.Storage.Services;
 using Meatcorps.Engine.MQTT.Enums;
 using Meatcorps.Engine.Signals.Data;
 using Meatcorps.Engine.Signals.Enums;
+using Microsoft.Extensions.Logging;
 
 namespace Meatcorps.Engine.Arcade.Server.Managers;
 
@@ -17,6 +18,7 @@ public sealed class DataManager: IDisposable
     private readonly object _serializeLock = new();
     private readonly SignalValue<ArcadeCentralData, MQTTGroup> _webDataDump;
     private readonly SignalValue<ArcadeSystemMessage, MQTTGroup> _message;
+    private readonly ILogger<DataManager> _logger;
 
     public DataManager()
     {
@@ -36,6 +38,7 @@ public sealed class DataManager: IDisposable
         _message.IncomingValue += MessageOnValueChanged;
         
         _webDataDump.Value = _dataSignal.Value;
+        _logger = LoggingService.GetLogger<DataManager>();
     }
 
     private void MessageOnValueChanged(ArcadeSystemMessage value)
@@ -52,7 +55,7 @@ public sealed class DataManager: IDisposable
     {
         lock (_serializeLock)
         {
-            Console.WriteLine("Saving data");
+            _logger.LogInformation("Saving data");
             _database[DataKey] = JsonSerializer.Serialize(_dataSignal.Value);
             _database.Dirty = true;
         }

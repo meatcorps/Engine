@@ -19,6 +19,7 @@ using Meatcorps.Game.KillTheSkulls.GameEnums;
 using Meatcorps.Game.KillTheSkulls.GameObjects;
 using Meatcorps.Game.KillTheSkulls.GameObjects.Abstractions;
 using Meatcorps.Game.KillTheSkulls.GameObjects.UI;
+using Microsoft.Extensions.Logging;
 using Raylib_cs;
 
 namespace Meatcorps.Game.KillTheSkulls.Scenes;
@@ -43,12 +44,14 @@ public class LevelScene : BaseScene
     private int _getLiveCount;
     private bool _startGame;
     private ScoreEmitter _scoreEmitter = null!;
+    private readonly ILogger<LevelScene> _logger;
 
     public LevelScene(string levelPath = "Assets/Level1.txt", bool demoMode = false)
     {
         _levelPath = levelPath;
         UpdateTimeMultiplier = 1f;
         DemoMode = demoMode;
+        _logger = LoggingService.GetLogger<LevelScene>();
     }
 
     protected override void OnInitialize()
@@ -94,14 +97,14 @@ public class LevelScene : BaseScene
                     if (Enum.TryParse<GameSounds>(sound, out var result))
                         _soundFxManager.Play(result);
                     else
-                        Console.WriteLine("Invalid sound " + sound);
+                        _logger.LogError("Invalid sound {Sound}", sound);
                 }))
                 .Register(() => new StringVariableCommand("PLAYSONG", sound =>
                 {
                     if (Enum.TryParse<GameMusic>(sound, out var result))
                         _musicManager.Play(result);
                     else
-                        Console.WriteLine("Invalid music " + sound);
+                        _logger.LogError("Invalid music {Sound}", sound);
                 }))
                 
                 .Register(() => new IntVariableCommand("SETMAXIDLE",
@@ -304,7 +307,7 @@ public class LevelScene : BaseScene
                 var totalScore = 10 * Math.Min(player.Streak, 20);
                 player.Score += totalScore;
                 _scoreEmitter.ShowScore(new Vector2(counter * 128 + 32, 240), $"+{totalScore}");
-                Console.WriteLine($"Player {player.PlayerId} got {totalScore} points");
+                _logger.LogDebug("Player {PlayerPlayerId} got {TotalScore} points", player.PlayerId, totalScore);
             }
 
             counter++;

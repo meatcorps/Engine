@@ -4,6 +4,7 @@ using Meatcorps.Engine.Core.Interfaces.Services;
 using Meatcorps.Engine.Core.ObjectManager;
 using Meatcorps.Engine.Core.Utilities;
 using Meatcorps.Engine.RayLib.Interfaces;
+using Microsoft.Extensions.Logging;
 using Raylib_cs;
 
 // ReSharper disable NotAccessedField.Local
@@ -43,10 +44,12 @@ public sealed class MusicManager<TTrack> : IBackgroundService, IMasterVolume, IC
     private bool _isDisposed;
     
     private object _lock = new();
+    private readonly ILogger<MusicManager<TTrack>> _logger;
 
     public MusicManager()
     {
         GlobalObjectManager.ObjectManager.Add<IConfigChangeTracker>(this);
+        _logger = LoggingService.GetLogger<MusicManager<TTrack>>();
     }
 
     public MusicHandle GetHandle()
@@ -92,9 +95,9 @@ public sealed class MusicManager<TTrack> : IBackgroundService, IMasterVolume, IC
                 _next = new MusicHandle();
                 _current.State = _nextState;
                 _currentTrack = _nextTrack;
-                Console.WriteLine($"Switching to next song: {_nextState} {_currentTrack}");
+                _logger.LogDebug("Switching to next song: {MusicState} {CurrentTrack}", _nextState, _currentTrack);
                 if (!Raylib.IsMusicValid(_current.Handle))
-                    Console.WriteLine($"WARNING SONG NOT VALID: {_currentTrack}");
+                    _logger.LogWarning("WARNING SONG NOT VALID: {CurrentTrack}", _currentTrack);
                     
                 _nextTrack = null;
             }

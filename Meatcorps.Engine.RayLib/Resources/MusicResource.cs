@@ -7,6 +7,7 @@ using Meatcorps.Engine.Jobs;
 using Meatcorps.Engine.LifeCycle.Interfaces;
 using Meatcorps.Engine.RayLib.Audio;
 using Meatcorps.Engine.RayLib.Interfaces;
+using Microsoft.Extensions.Logging;
 
 namespace Meatcorps.Engine.RayLib.Resources;
 
@@ -19,11 +20,12 @@ public class MusicResource<T> : IAfterInitialize, IAudioInitNeeded where T : str
     {
         var config = GlobalObjectManager.ObjectManager.Get<IUniversalConfig>() ?? new BasicConfig();
         _masterVolume = config.GetOrDefault("Audio", "MusicVolume", 1f);
+        _logger = LoggingService.GetLogger<MusicResource<T>>();
     }
 
     private ConcurrentBag<bool> _taskDone = new();
-    
-    
+    private readonly ILogger<MusicResource<T>> _logger;
+
 
     public void LoadDispatch(Dispatcher dispatcher)
     {
@@ -63,7 +65,7 @@ public class MusicResource<T> : IAfterInitialize, IAudioInitNeeded where T : str
                     nonExisting.Add($"{e} is not mapped!");
 
             if (nonExisting.Any())
-                Console.WriteLine("Missing music files: Using failback " + Path.Combine("Assets", "PlaceHolders", "music.mp3") + ": \n" + string.Join("\n ", nonExisting));
+                _logger.LogError("Missing music files: Using failback {Combine}\n{Join}", Path.Combine("Assets", "PlaceHolders", "music.mp3"), string.Join("\n ", nonExisting));
 
             _music.Clear();
             GlobalObjectManager.ObjectManager.RegisterList<IMasterVolume>();

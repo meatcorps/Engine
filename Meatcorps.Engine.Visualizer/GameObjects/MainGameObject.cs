@@ -437,27 +437,3 @@ public enum EditType
     DataEnter,
     Drag
 }
-
-/*
-       var length = 60;
-       for (var i = 0; i < length; i++)
-       {
-           var animationPos = (int)(_animationTimer.NormalizedElapsed * length);
-           var pos = 1 - Tween.ApplyEasing(((float)Math.Abs(i - animationPos) / 25), Core.Enums.EaseType.EaseInOut);
-           Console.WriteLine(pos + "|" + i);
-           //if (pos > 0)
-           //{
-               Raylib.DrawLineEx(new Vector2(i * 10 - (_camera.TargetWidth / 2) + 200, 0),
-                   new Vector2(i * 10 - (_camera.TargetWidth / 2) + 210, 0), 5,
-                   Raylib.ColorLerp(new Color(255, 50, 255, 20), new Color(255, 128, 255, 255), pos));
-               Raylib.DrawLineEx(new Vector2(i * 10 - (_camera.TargetWidth / 2) + 200, 0),
-                   new Vector2(i * 10 - (_camera.TargetWidth / 2) + 210, 0), 10,
-                   Raylib.ColorLerp(new Color(255, 50, 255, 20), new Color(255, 50, 255, 50), pos));
-               Raylib.DrawLineEx(new Vector2(i * 10 - (_camera.TargetWidth / 2) + 200, 0),
-                   new Vector2(i * 10 - (_camera.TargetWidth / 2) + 210, 0), 15,
-                   Raylib.ColorLerp(new Color(255, 50, 255, 20), new Color(255, 50, 255, 10), pos));
-
-               //Raylib.DrawLineEx(new Vector2(i * 10 - (_camera.TargetWidth / 2) + 50, 200), new Vector2(i * 10 + 10, 200), 10, Raylib.ColorLerp(new Color(255, 50, 255, 50), new Color(255, 50, 255, 0), pos));
-               //Raylib.DrawLineEx(new Vector2(i * 10 - (_camera.TargetWidth / 2) + 50, 200), new Vector2(i * 10 + 10, 200), 20, Raylib.ColorLerp(new Color(255, 50, 255, 10), new Color(255, 50, 255, 0), pos));
-           //}
-       }*/

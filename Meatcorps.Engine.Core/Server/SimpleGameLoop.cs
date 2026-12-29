@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Meatcorps.Engine.Core.Interfaces.Services;
 using Meatcorps.Engine.Core.ObjectManager;
+using Microsoft.Extensions.Logging;
 
 namespace Meatcorps.Engine.Core.Server;
 
@@ -10,10 +11,13 @@ public class SimpleGameLoop: IDisposable
     private readonly Stopwatch _sw = new();
     private List<IBackgroundService> _services = new();
     private bool _runningUpdate;
+    private readonly ILogger<SimpleGameLoop> _logger;
 
     public SimpleGameLoop()
     {
         _timer = new Timer(Update, null, TimeSpan.FromMilliseconds(0), TimeSpan.FromMilliseconds(1000f / 60f));
+        
+        _logger = LoggingService.GetLogger<SimpleGameLoop>();
     }
     
     private void Update(object? state)
@@ -46,7 +50,7 @@ public class SimpleGameLoop: IDisposable
         }
         catch (Exception e)
         {
-            Console.WriteLine("Error happend " + e);
+            _logger.LogError(e, "Error happen");
         }
         finally
         {

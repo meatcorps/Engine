@@ -21,7 +21,6 @@ public class TailerFileHandler
             try
             {
                 var collection = JsonSerializer.Deserialize<List<string>>((string)value);
-                Console.WriteLine(collection);
                 if (collection is not null)
                     _recentFiles.AddRange(collection);
             } catch (Exception)
