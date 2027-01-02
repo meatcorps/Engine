@@ -10,7 +10,7 @@
         <PackageReference Include="Meatcorps.Engine.Core" Version="[1.0.0,)" />
         <ProjectReference Include="..\Meatcorps.Engine.Core\Meatcorps.Engine.Core.csproj"/>
         <PackageReference Include="Meatcorps.Engine.Logging" Version="[1.0.0,)" />
-        <ProjectReference Include="..\Meatcorps.Engine.LifeCycle\Meatcorps.Engine.LifeCycle.csproj" />
+        <ProjectReference Include="..\Meatcorps.Engine.Logging\Meatcorps.Engine.Logging.csproj" />
         <PackageReference Include="Meatcorps.Engine.LifeCycle" Version="[1.0.0,)" />
         <ProjectReference Include="..\Meatcorps.Engine.LifeCycle\Meatcorps.Engine.LifeCycle.csproj" />
         <PackageReference Include="Prowl.Graphite" Version="4.0.0" />

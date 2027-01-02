@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using Meatcorps.Engine.Core.Interfaces.Time;
-using Meatcorps.Engine.Core.ObjectManager;
 using Meatcorps.Engine.Core.Utilities;
 using Meatcorps.Engine.Graphite.Config;
 using Meatcorps.Engine.LifeCycle;
@@ -27,11 +26,13 @@ public class SilkGraphiteLifecycleHost: HostLifeCycleBase, IDisposable
     private readonly GraphiteConfig _graphiteConfig;
     private GraphicsDevice _device;
 
-    public SilkGraphiteLifecycleHost(IHostConfig config, string name = "default") : base(config, name)
+    public SilkGraphiteLifecycleHost(GraphiteConfig graphiteConfig, IHostConfig config, string name = "default") : base(config, name)
     {
         _config = config;
-        _graphiteConfig = GlobalObjectManager.ObjectManager.Get<GraphiteConfig>()!;
+        _graphiteConfig = graphiteConfig;
     }
+
+    public override IEnumerable<string> AdditionalStageNames => [OnResize];
 
     public override void Start()
     {
@@ -58,8 +59,6 @@ public class SilkGraphiteLifecycleHost: HostLifeCycleBase, IDisposable
                 VideoMode = VideoMode.Default,
             });
 
-        SetConfig();
-
         _window.Load += () =>
         {
             _device = CreateDevice();
@@ -85,9 +84,11 @@ public class SilkGraphiteLifecycleHost: HostLifeCycleBase, IDisposable
         };
         
         _window.Initialize();
+        
+        SetVideoConfig();
     }
 
-    private void SetConfig()
+    private void SetVideoConfig()
     {
         var monitor = Monitor.GetMonitors(_window).ToArray();
         
@@ -191,6 +192,11 @@ public class SilkGraphiteLifecycleHost: HostLifeCycleBase, IDisposable
         }
     }
 
+    public override void ConfigChanged(string group, string key, object value)
+    {
+        SetVideoConfig();
+    }
+
     public override void Stop()
     {
         _window.Close();
@@ -199,6 +205,8 @@ public class SilkGraphiteLifecycleHost: HostLifeCycleBase, IDisposable
 
     public void Dispose()
     {
+        _device.Dispose();
+        _inputContext.Dispose();
         _window?.Dispose();
     }
 }
