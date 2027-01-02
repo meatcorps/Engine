@@ -21,7 +21,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\Meatcorps.Engine.Hardware.Controllers\Meatcorps.Engine.Hardware.Controllers.csproj" />
-        <PackageReference Include="Meatcorps.Engine.Hardware.Controllers" Version="[0.1.0,)" />
+        <PackageReference Include="Meatcorps.Engine.Hardware.Controllers" Version="[1.0.0,)" />
     </ItemGroup>
 
     <ItemGroup>
