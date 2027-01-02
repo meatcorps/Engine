@@ -7,12 +7,13 @@ namespace Meatcorps.Engine.Graphite.Utilities;
 
 public class MacOsVulkanWorkaround: IDisposable
 {
-    private LifeCycleStageHandle _handle;
+    private LifeCycleStageHandle? _handle;
 
     public MacOsVulkanWorkaround()
     {
-        _handle = GlobalObjectManager.ObjectManager.Get<HostLifeCycleBase>()!
-            .Register(DefaultLifeCycleStages.PreInitialization, OnPreInitialization, 0, "*", true);
+        if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
+            _handle = GlobalObjectManager.ObjectManager.Get<HostLifeCycleBase>()!
+                .Register(DefaultLifeCycleStages.PreInitialization, OnPreInitialization, 0, "*", true);
     }
 
     private delegate void GlfwInitVulkanLoader(IntPtr vkGetInstanceProcAddr);
@@ -32,6 +33,6 @@ public class MacOsVulkanWorkaround: IDisposable
 
     public void Dispose()
     {
-        _handle.Dispose();
+        _handle?.Dispose();
     }
 }
